@@ -27,7 +27,7 @@ Una visión completa para entender cómo está construido y cómo funciona Capyb
 * ⚠️ Manejo de Errores
 
 ### 2. Referencia Técnica
-Documentación detallada para desarrolladores y curiosos sobre cada módulo y clase.
+Documentación detallada sobre cada módulo y clase.
 
 * 📁 Estructura del proyecto
 * 📁 data/ — Conexión a la base de datos
