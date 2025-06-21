@@ -1,3 +1,3 @@
-📚 Índice Principal
+📚 Índice
 
 [Inicio](Home)
