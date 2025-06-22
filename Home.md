@@ -19,45 +19,6 @@ Este proyecto permite:
 
 ---
 
-## 📚 Índice Principal
-
-### 1. Guía General del Sistema
-Una visión completa para entender cómo está construido y cómo funciona Capybara Films.
-
-* 🏗️ Arquitectura del Sistema
-* 🧩 Componentes Principales
-* 🧭 Flujo Principal del Sistema
-* 📋 Validaciones y Reglas del Sistema
-* 🧪 Funcionalidades del Sistema
-* 💻 Tecnologías Utilizadas
-* ⚠️ Manejo de Errores
-
-### 2. Referencia Técnica
-Documentación detallada sobre cada módulo y clase.
-
-* 📁 Estructura del proyecto
-* 📁 data/ — Conexión a la base de datos
-* 📁 domain/entities/ — Entidades del dominio (Cliente, Película, etc.)
-* 📁 daos/ — Acceso a datos (DAO)
-* 📁 services/ — Servicios y lógica de negocio
-* 📁 main.py — Punto de entrada y flujo principal
-
-
-### 3. Guía para Desarrolladores
-Instrucciones y ejemplos prácticos para trabajar y extender el sistema.
-
-* 🎞️ Cómo Agregar Películas a la Base de Datos
-* 🏟️ Cómo Crear Salas y Agregar Butacas
-* ⚙️ Cómo Instalar y Ejecutar el Proyecto
-* 🛠️ Cómo agregar una nueva funcionalidad
-* 🧪 Probar el Sistema Paso a Paso
-* 🐞 Errores Comunes y Soluciones
-* 🗃️ Estructura de la Base de Datos
-* 🔄 Cómo modificar una clase existente
-* 💾 Cómo hacer backups de la base de datos
-
-<br>
-
 > [!NOTE]
 >Si eres nuevo en el proyecto, te recomendamos comenzar por la **Guía General del Sistema** para entender la arquitectura y los componentes clave.
 
