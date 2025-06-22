@@ -1,7 +1,7 @@
 # 📚 Índice 
 
 * [🏠 Inicio](Home)
-* 📘 Guía General del Sistema
+* [📘 Guía General del Sistema](./Guía-General-del-Sistema)
 ### 🖥️ Referencia Técnica
   * 🏗️ Estructura del proyecto
   * 📁 data/
