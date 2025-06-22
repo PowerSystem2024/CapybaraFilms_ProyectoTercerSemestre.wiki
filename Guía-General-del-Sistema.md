@@ -4,6 +4,8 @@ Bienvenido a la guía general de Capybara Films, donde vas a encontrar una expli
 
 Esta guía está pensada para ayudarte a entender los fundamentos del sistema, tanto si eres un desarrollador como si simplemente quieres conocer cómo funciona todo "por dentro".
 
+---
+
 # 🏗️ Arquitectura general del Sistema
 
 **Capybara Films** está construido siguiendo una arquitectura por capas, lo que significa que cada parte del sistema tiene una responsabilidad clara y separada. Esto ayuda a mantener el código ordenado, más fácil de mantener y expandir en el futuro.
@@ -14,16 +16,16 @@ El siguiente diagrama muestra cómo se relacionan las distintas capas del sistem
 
 ```mermaid
 graph TD
-    subgraph Presentación
+    subgraph **Presentación**
         A[main.py]
     end
 
-    subgraph Servicios y Validaciones
+    subgraph **Servicios y Validaciones**
         B[CineServices]
         C[ServicioValidacion]
     end
 
-    subgraph Acceso a Datos - DAOs
+    subgraph **Acceso a Datos - DAOs**
         D[ClienteDAO]
         E[PeliculaDAO]
         F[SalaDAO]
@@ -32,7 +34,7 @@ graph TD
         I[CandyDAO]
     end
 
-    subgraph Persistencia
+    subgraph **Persistencia**
         J[DatabaseConnection]
         K[(PostgreSQL)]
     end
@@ -73,6 +75,78 @@ graph TD
 * `DatabaseConnection` gestiona las conexiones reales con la base de datos.
 * La base de datos utilizada es PostgreSQL.
 
+---
+
+# 🧭 Flujo Principal del Sistema
+Ahora que ya vimos cómo se organiza internamente **Capybara Films** a nivel de arquitectura, veamos cómo fluye el sistema cuando un usuario realiza una reserva completa desde la consola.
+
+Este flujo describe las acciones que se ejecutan en orden dentro de `main.py`, interactuando con los distintos servicios, DAOs y entidades del sistema. Se trata del recorrido completo, desde que se inicia la aplicación hasta que se genera el resumen final de la compra.
+
+El siguiente diagrama muestra los pasos clave del proceso:
+
+```mermaid
+graph TD
+    A[🎬 <b>main.py</b><br>Punto de entrada] --> B[1️⃣ <b>Verificar Cliente</b><br>ServicioValidacion]
+    B --> B1[[📂 ClienteDAO]]
+
+    B --> C[2️⃣ <b>Elegir Película</b><br>CineServices]
+    C --> C1[[📂 PeliculaDAO]]
+
+    C --> D[3️⃣ <b>Seleccionar Sala y Entradas</b><br>CineServices]
+    D --> D1[[📂 SalaDAO]]
+
+    D --> E[4️⃣ <b>Seleccionar Butacas</b><br>CineServices]
+    E --> E1[[📂 ButacaDAO]]
+
+    E --> F[5️⃣ <b>Crear Reserva</b><br>CineServices]
+    F --> F1[[📂 ReservaDAO]]
+
+    F --> G[6️⃣ <b>Seleccionar Combos</b><br>CineServices]
+    G --> G1[[📂 CandyDAO]]
+
+    G --> H[7️⃣ <b>Mostrar Resumen</b><br>Reserva]
+
+    %% Estilos
+    style A fill:#ffdd88,stroke:#333,color:#000
+    style B fill:#b3d9ff,stroke:#333,color:#000
+    style C fill:#b3d9ff,stroke:#333,color:#000
+    style D fill:#b3d9ff,stroke:#333,color:#000
+    style E fill:#b3d9ff,stroke:#333,color:#000
+    style F fill:#b3d9ff,stroke:#333,color:#000
+    style G fill:#b3d9ff,stroke:#333,color:#000
+    style H fill:#b3d9ff,stroke:#333,color:#000
+
+    style B1 fill:#e6f0ff,stroke:#666,color:#000
+    style C1 fill:#e6f0ff,stroke:#666,color:#000
+    style D1 fill:#e6f0ff,stroke:#666,color:#000
+    style E1 fill:#e6f0ff,stroke:#666,color:#000
+    style F1 fill:#e6f0ff,stroke:#666,color:#000
+    style G1 fill:#e6f0ff,stroke:#666,color:#000
+```
+### 🔍 Explicación paso a paso del flujo
+
+**1️⃣ Verificar Cliente** <br>
+Se valida si el cliente ya está registrado usando `ServicioValidacion` y `ClienteDAO`. Si no lo está, se le solicita registrarse.
+
+**2️⃣ Elegir Película** <br>
+ El usuario selecciona una película de la cartelera. Se consulta a través de `PeliculaDAO`.
+
+**3️⃣ Seleccionar Sala y Entradas** <br>
+Se muestra la sala disponible para la película y se pide la cantidad de entradas.
+
+**4️⃣ Seleccionar Butacas** <br>
+El usuario elige las butacas entre las disponibles. Esto lo gestiona `ButacaDAO`.
+
+**5️⃣ Crear Reserva** <br>
+  Se crea la reserva y se asignan las butacas elegidas. Esto lo realiza `ReservaDAO`.
+
+**6️⃣ Seleccionar Combos** <br>
+  Se muestran los combos disponibles (snacks y bebidas). El usuario puede agregar los que desee mediante `CandyDAO`.
+
+**7️⃣ Mostrar Resumen Final** <br>
+Se presenta un resumen con todos los datos: cliente, película, sala, butacas, combos seleccionados y el total a pagar.
+
+--- 
 
 # 🧩 Componentes Principales
 Capybara Films está compuesto por varios módulos y clases que trabajan juntos para cumplir con las funciones del sistema. Cada componente tiene una tarea específica:
@@ -99,24 +173,7 @@ CandyDAO (gestión de combos y snacks)
 
 DatabaseConnection: Maneja la conexión y operaciones con la base de datos PostgreSQL.
 
-# 🧭 Flujo Principal del Sistema
-El sistema sigue un proceso ordenado para gestionar una reserva en el cine, que se ejecuta paso a paso:
 
-Verificar y validar que el cliente esté registrado.
-
-Elegir la película que desea ver.
-
-Seleccionar la sala y la cantidad de entradas.
-
-Escoger las butacas disponibles.
-
-Crear la reserva y asignar las butacas.
-
-Seleccionar combos y snacks opcionales.
-
-Mostrar el resumen final con todos los detalles y el precio total.
-
-Este flujo asegura que cada paso sea validado y que el usuario tenga una experiencia completa y sencilla.
 
 # 📋 Validaciones y Reglas del Sistema
 Para garantizar que todo funcione correctamente, Capybara Films aplica reglas importantes en cada etapa:
