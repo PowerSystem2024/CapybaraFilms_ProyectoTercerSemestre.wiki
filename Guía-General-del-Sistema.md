@@ -1,3 +1,8 @@
+<div align="center">
+![banner-sistema](https://github.com/user-attachments/assets/ba019916-a643-4723-9dc9-83dc501f5bde)
+</div>
+
+
 # Introducción
 
 Bienvenido a la guía general de Capybara Films, donde vas a encontrar una explicación clara de cómo está construido este sistema, cuáles son sus partes principales, y cómo se relacionan entre sí para permitir la gestión de un cine desde la consola.
