@@ -5,11 +5,13 @@
 </div>
 
 
-# Introducción
+# 🎯 Introducción
 
 Bienvenido a la guía general de Capybara Films, donde vas a encontrar una explicación clara de cómo está construido este sistema, cuáles son sus partes principales, y cómo se relacionan entre sí para permitir la gestión de un cine desde la consola.
 
 Esta guía está pensada para ayudarte a entender los fundamentos del sistema, tanto si eres un desarrollador como si simplemente quieres conocer cómo funciona todo "por dentro".
+
+## Contenido: 
 
 ---
 
@@ -23,26 +25,26 @@ El siguiente diagrama muestra cómo se relacionan las distintas capas del sistem
 
 ```mermaid
 graph TD
-    subgraph **Presentación**
-        A[main.py]
+    subgraph **Capa de Presentación**
+        A[🎬 main.py]
     end
 
-    subgraph **Servicios y Validaciones**
+    subgraph **Capa de Servicios**
         B[CineServices]
         C[ServicioValidacion]
     end
 
-    subgraph **Acceso a Datos - DAOs**
-        D[ClienteDAO]
-        E[PeliculaDAO]
-        F[SalaDAO]
-        G[ButacaDAO]
-        H[ReservaDAO]
-        I[CandyDAO]
+    subgraph **Capa de Acceso a Datos**
+        D[📂 ClienteDAO]
+        E[📂 PeliculaDAO]
+        F[📂 SalaDAO]
+        G[📂 ButacaDAO]
+        H[📂 ReservaDAO]
+        I[📂 CandyDAO]
     end
 
-    subgraph **Persistencia**
-        J[DatabaseConnection]
+    subgraph **Capa de Persistencia**
+        J[🛢️ DatabaseConnection]
         K[(PostgreSQL)]
     end
 
@@ -155,6 +157,26 @@ Se presenta un resumen con todos los datos: cliente, película, sala, butacas, c
 
 --- 
 
+# 🧪 Funcionalidades del Sistema
+
+Capybara Films ofrece varias funcionalidades para gestionar el cine desde la consola:
+
+Registro de clientes: Permite ingresar y validar datos de nuevos clientes.
+
+Catálogo de películas: Lista dinámica con las películas disponibles para reservar.
+
+Gestión de salas y butacas: Asignación automática de salas y selección interactiva de butacas.
+
+Sistema de reservas: Reserva segura y con capacidad de deshacer cambios si hay errores.
+
+Venta de combos: Opcional, para agregar snacks y combos durante la reserva.
+
+Generación de resumen: Muestra un ticket con todos los detalles de la reserva y el precio final.
+
+Persistencia confiable: Guarda toda la información en la base de datos con transacciones ACID.
+
+---
+
 # 🧩 Componentes Principales
 Capybara Films está compuesto por varios módulos y clases que trabajan juntos para cumplir con las funciones del sistema. Cada componente tiene una tarea específica:
 
@@ -180,7 +202,7 @@ CandyDAO (gestión de combos y snacks)
 
 DatabaseConnection: Maneja la conexión y operaciones con la base de datos PostgreSQL.
 
-
+---
 
 # 📋 Validaciones y Reglas del Sistema
 Para garantizar que todo funcione correctamente, Capybara Films aplica reglas importantes en cada etapa:
@@ -201,23 +223,7 @@ Se muestra siempre un resumen final para confirmar toda la reserva antes de fina
 
 Estas reglas se implementan en las distintas capas del sistema para evitar errores y asegurar la integridad de los datos.
 
-# 🧪 Funcionalidades del Sistema
-
-Capybara Films ofrece varias funcionalidades para gestionar el cine desde la consola:
-
-Registro de clientes: Permite ingresar y validar datos de nuevos clientes.
-
-Catálogo de películas: Lista dinámica con las películas disponibles para reservar.
-
-Gestión de salas y butacas: Asignación automática de salas y selección interactiva de butacas.
-
-Sistema de reservas: Reserva segura y con capacidad de deshacer cambios si hay errores.
-
-Venta de combos: Opcional, para agregar snacks y combos durante la reserva.
-
-Generación de resumen: Muestra un ticket con todos los detalles de la reserva y el precio final.
-
-Persistencia confiable: Guarda toda la información en la base de datos con transacciones ACID.
+---
 
 # 💻 Tecnologías Utilizadas
 
@@ -234,6 +240,8 @@ Patrón DAO (Data Access Object): Para separar la lógica de acceso a datos de l
 Arquitectura por capas: Organiza el código en capas que manejan presentación, lógica y datos.
 
 Mermaid (para documentación): Usado para crear diagramas visuales que explican la estructura y flujo del sistema.
+
+---
 
 # ⚠️ Manejo de Errores
 
