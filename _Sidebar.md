@@ -11,11 +11,7 @@
   * 📁 main.py
 ## Guía para Desarrolladores
   * ⚙️ Cómo Instalar y Ejecutar el Proyecto
-  * 🎞️ Cómo Agregar Películas a la Base de Datos
-  * 🏟️ Cómo Crear Salas y Agregar Butacas
-  * 🔄 Cómo modificar una clase existente
-  * 🛠️ Cómo agregar una nueva funcionalidad
-  * 💾 Cómo hacer backups de la base de datos
+  * 🛠️ Cómo contribuir
   * 🧪 Probar el Sistema Paso a Paso
   * 🐞 Errores Comunes y Soluciones
   * 🗃️ Estructura de la Base de Datos
