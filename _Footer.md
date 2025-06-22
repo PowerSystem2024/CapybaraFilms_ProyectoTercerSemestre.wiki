@@ -1,0 +1,7 @@
+<div align="center"
+
+⬅️ [Inicio](./Home) | [Guía general del sistema](./nada) | [Referencia técnica](./nada) | [Guía para Desarrolladores](./nada) ➡️ <br>
+💾 Repositorio: [Capybara Films en GitHub](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre) <br>
+© 2025 Capybara Films — Creado por [Carpinchos Programando](https://github.com/orgs/PowerSystem2024/teams/carpinchosprogramando)
+
+</div>
