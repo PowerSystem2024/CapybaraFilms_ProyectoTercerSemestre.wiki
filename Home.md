@@ -1,8 +1,8 @@
-<div align=center><h2>
+<div align=center>
 
 ![banner_02](https://github.com/user-attachments/assets/8ed09f10-501c-4180-97a2-6150f36d7cb3)
 
-_Bienvenido a la wiki oficial de **Capybara Films**, aquí encontraras una descripción técnica completa del sistema._  </h2> </div>
+_Bienvenido a la wiki oficial de **Capybara Films**, aquí encontraras una descripción técnica completa del sistema._  </div>
 
 # 🎬 Capybara Films
 
