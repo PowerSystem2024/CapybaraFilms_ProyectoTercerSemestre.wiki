@@ -21,6 +21,7 @@ Esta guía está pensada para ayudarte a entender los fundamentos del sistema, t
 * [💻 Tecnologías Utilizadas](#tecnologias-utilizadas)
     * [🔧 Detalles de Tecnologías y Patrones](#detalles-de-tecnologias-y-patrones)
 * [⚠️ Manejo de Errores](#manejo-de-errores)
+<br>
 
 ---
 
@@ -92,6 +93,7 @@ graph TD
 **4. Capa de Persistencia**
 * `DatabaseConnection` gestiona las conexiones reales con la base de datos.
 * La base de datos utilizada es PostgreSQL.
+<br>
 
 ---
 
@@ -157,6 +159,7 @@ graph TD
 * **6️⃣ Seleccionar Combos**: Se muestran los combos disponibles (snacks y bebidas). El usuario puede agregar los que desee mediante `CandyDAO`.
 
 * **7️⃣ Mostrar Resumen Final**: Se presenta un resumen con todos los datos: cliente, película, sala, butacas, combos seleccionados y el total a pagar.
+<br>
 
 --- 
 
@@ -181,6 +184,7 @@ La siguiente tabla ofrece una descripción clara de las funcionalidades que cada
 🏷️ Tipos y Enumeraciones | `TipoButaca`, `TipoCandy`, <br> `FormatoPelicula`, `Ubicacion` | `domain/entities/types/TipoButaca.py`, <br> `domain/entities/types/TipoCandy.py`, <br> `domain/entities/types/FormatoPelicula.py`, <br> `domain/entities/types/Ubicacion.py` | Definir y gestionar valores predefinidos para características de entidades (ej. tipos de butaca, formatos de película). |
 | 🔧 Lógica del sistema       | `CineServices`     | `services/cine_services.py` | Coordinar y orquestar todos los pasos y reglas de negocio del proceso de reserva. |
 | 🛡️ Validaciones             | `ServicioValidacion` | `services/ServicioValidacion.py` | Aplicar validaciones de datos (ej. formato de DNI, campos obligatorios) para asegurar la integridad de la entrada. |
+<br>
 
 ---
 
@@ -201,6 +205,7 @@ A continuación se muestra un resumen de las validaciones clave en cada paso del
 5️⃣ Crear reserva | `crear_reserva()` | `ReservaDAO` | La reserva debe bloquear las butacas para evitar conflictos (reserva atómica)
 6️⃣ Seleccionar combos | `seleccionar_combos()` | `CandyDAO` | Los combos son opcionales y se validan si se seleccionan
 7️⃣ Mostrar resumen | `mostrar_resumen()` | `Reserva` | Se confirma toda la información ingresada antes del pago
+<br>
 
 ---
 
@@ -265,6 +270,7 @@ graph TD
 * **Base de datos**:
  
   * **PostgreSQL**: Motor de base de datos relacional que almacena toda la información del sistema.
+<br>
 
 ---
 
