@@ -289,8 +289,8 @@ Este sistema fue diseñado con mecanismos de manejo de errores que aseguran que 
 
 <div align="center">
 
-![image](https://github.com/user-attachments/assets/38965c64-3295-4ae4-b426-0e8a25f0be7b)
- ##### **Fuente:** [`DatabaseConnection.py:55-57`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L56)
+![image](https://github.com/user-attachments/assets/131afeeb-0e5c-40cd-8251-05db57218241)
+ ##### **Fuente:** [`DatabaseConnection.py:55-57`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L55-L57)
 
 </div>
 
@@ -298,8 +298,8 @@ Este sistema fue diseñado con mecanismos de manejo de errores que aseguran que 
 
 <div align="center">
 
-![image](https://github.com/user-attachments/assets/2261c811-7f84-472f-a433-701be9075838)
- ##### **Fuente:** [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L13)
+![image](https://github.com/user-attachments/assets/764d25a5-fc6b-42c0-8fc2-bf43c854c9c6)
+ ##### **Fuente:** [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L12-L18)
 
 </div>
 
@@ -307,8 +307,8 @@ Este sistema fue diseñado con mecanismos de manejo de errores que aseguran que 
 
 <div align="center">
 
-![image](https://github.com/user-attachments/assets/b86e1edd-a55f-4e18-a23a-f15304c406d0)
- ##### **Fuente:** [`main.py:97-102`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L101)
+![image](https://github.com/user-attachments/assets/e58f97c5-0980-44f9-9e24-074798212be5)
+ ##### **Fuente:** [`main.py:97-102`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L97-L102)
 
 </div>
 
