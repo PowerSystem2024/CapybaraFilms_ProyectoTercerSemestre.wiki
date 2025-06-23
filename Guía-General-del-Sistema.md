@@ -276,13 +276,41 @@ Este sistema fue diseñado con mecanismos de manejo de errores que aseguran que 
 
 * **Captura de excepciones**: Se utilizan bloques `try-except` para detectar y manejar errores en operaciones críticas, evitando que el programa se detenga de forma abrupta.
 
+<div align="center">
+
+![image](https://github.com/user-attachments/assets/3ebcbc77-4396-4168-a21a-09d5e2fade5d)
+ ##### **Fuente:** [`CandyDAO.py:32-37`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/CandyDAO.py#L32-L38)
+
+</div>
+
 * **Mensajes claros para el usuario**: Cuando ocurre un error, se informa lo sucedido con mensajes explicativos que ayudan al usuario a entender el problema sin mostrar detalles técnicos.
 
 * **Rollback en transacciones**: Si ocurre un fallo durante el proceso de reserva (por ejemplo, si no se puede asignar una butaca), el sistema revierte los cambios realizados para mantener la base de datos en un estado coherente.
 
+<div align="center">
+
+![image](https://github.com/user-attachments/assets/38965c64-3295-4ae4-b426-0e8a25f0be7b)
+ ##### **Fuente:** [`DatabaseConnection.py:55-57`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L56)
+
+</div>
+
 * **Validación de entradas**: Antes de realizar cualquier acción, los datos ingresados por el usuario son validados (por ejemplo, DNI, campos vacíos o formatos incorrectos), reduciendo la posibilidad de errores durante la ejecución.
 
+<div align="center">
+
+![image](https://github.com/user-attachments/assets/2261c811-7f84-472f-a433-701be9075838)
+ ##### **Fuente:** [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L13)
+
+</div>
+
 * **Limpieza de recursos**: El sistema se asegura de cerrar correctamente conexiones con la base de datos y liberar recursos, incluso si ocurre una excepción.
+
+<div align="center">
+
+![image](https://github.com/user-attachments/assets/b86e1edd-a55f-4e18-a23a-f15304c406d0)
+ ##### **Fuente:** [`main.py:97-102`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L101)
+
+</div>
 
 * **Degradación controlada**: Ante errores que no son críticos, el sistema puede continuar con otras operaciones o permitir que el usuario intente una acción alternativa, sin forzar el cierre de la aplicación.
 
