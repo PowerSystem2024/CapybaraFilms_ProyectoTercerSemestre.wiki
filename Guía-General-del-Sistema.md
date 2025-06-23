@@ -6,7 +6,7 @@
 
 <h1 id="inicio">🎯 Introducción</h1>
 
-Bienvenido a la guía general de Capybara Films, donde vas a encontrar una explicación clara de cómo está construido este sistema, cuáles son sus partes principales, y cómo se relacionan entre sí para permitir la gestión de un cine desde la consola.
+Bienvenido a la guía general de **Capybara Films**, donde vas a encontrar una explicación clara de cómo está construido este sistema, cuáles son sus partes principales, y cómo se relacionan entre sí para permitir la gestión de un cine desde la consola.
 
 Esta guía está pensada para ayudarte a entender los fundamentos del sistema, tanto si eres un desarrollador como si simplemente quieres conocer cómo funciona todo "por dentro".
 
@@ -97,7 +97,7 @@ graph TD
 
 <h1 id="flujo-principal-del-sistema">🧭 Flujo Principal del Sistema</h1>
 
-Ahora que ya vimos cómo se organiza internamente **Capybara Films** a nivel de arquitectura, veamos cómo fluye el sistema cuando un usuario realiza una reserva completa desde la consola.
+Ahora que ya vimos cómo se organiza el sistema internamente a nivel de arquitectura, veamos cómo fluye el sistema cuando un usuario realiza una reserva completa desde la consola.
 
 Este flujo describe las acciones que se ejecutan en orden dentro de `main.py`, interactuando con los distintos servicios, DAOs y entidades del sistema. Se trata del recorrido completo, desde que se inicia la aplicación hasta que se genera el resumen final de la compra.
 
@@ -186,7 +186,7 @@ La siguiente tabla ofrece una descripción clara de las funcionalidades que cada
 
 <h1 id="validaciones-y-reglas-de-negocio">📋 Validaciones y Reglas de negocio</h1>
 
-Además del flujo general y los componentes que vimos antes, **Capybara Films** aplica una serie de reglas de negocio y validaciones en cada paso del proceso, para asegurar que la información sea coherente y que la experiencia del usuario sea fluida.
+Además del flujo general y los componentes que vimos antes, el sistema aplica una serie de reglas de negocio y validaciones en cada paso del proceso, para asegurar que la información sea coherente y que la experiencia del usuario sea fluida.
 
 Estas reglas están implementadas a lo largo de las diferentes capas del sistema: desde la validación de entradas del usuario, hasta restricciones internas para garantizar reservas correctas, películas válidas y butacas disponibles.
 
@@ -270,7 +270,7 @@ graph TD
 
 <h1 id="manejo-de-errores">⚠️ Manejo de Errores</h1>
 
-**Capybara Films** fue diseñado con mecanismos de manejo de errores que aseguran que el sistema funcione de manera confiable incluso ante situaciones inesperadas. Estos mecanismos permiten evitar caídas, mantener la integridad de la base de datos y brindar una buena experiencia al usuario.
+Este sistema fue diseñado con mecanismos de manejo de errores que aseguran que el sistema funcione de manera confiable incluso ante situaciones inesperadas. Estos mecanismos permiten evitar caídas, mantener la integridad de la base de datos y brindar una buena experiencia al usuario.
 
 ## 🛡️ Estrategias implementadas:
 
