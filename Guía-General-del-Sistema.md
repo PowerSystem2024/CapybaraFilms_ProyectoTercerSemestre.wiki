@@ -176,7 +176,7 @@ El siguiente cuadro resume las principales funcionalidades del sistema, con una 
 
 ---
 
-# 🧩 Componentes Clave del Sistema 
+# 🧩 Componentes y Funcionalidades
 
 Cada funcionalidad del sistema está construida a partir de componentes específicos: clases, entidades y módulos que colaboran para cumplir su rol dentro de la app.
 
@@ -219,33 +219,8 @@ A continuación se muestra un resumen de las validaciones clave en cada paso del
 
 # 💻 Tecnologías Utilizadas
 
-Capybara Films está desarrollado principalmente en Python 3.x, aprovechando un conjunto de patrones y librerías que facilitan la gestión eficiente de la aplicación desde consola y la interacción con la base de datos.
-
-## 🔧 Tecnologías y patrones principales:
-
-* **Python 3.x**: Lenguaje principal de desarrollo, conocido por su simplicidad y potencia.
-
-* **Patrones de Arquitectura**:
-
-  * **DAO (Data Access Object)**: Para separar el acceso a la base de datos del resto de la lógica.
-
-  * **Arquitectura en capas**: Divide el sistema en niveles bien definidos (presentación, servicios, acceso a datos, persistencia), lo que mejora la organización y mantenimiento del código.
-
-  * **Modelo de dominio**: Representación clara de entidades como `Cliente`, `Película`, `Reserva`, entre otras. 
-
-* **Librerías de Python**:
-
-  * **psycopg2**: Driver oficial para conectarse a bases de datos PostgreSQL desde Python.
-
-  * **datetime**: Facilita la gestión de fechas y horarios, útil para funciones como horarios de películas o generación de tickets.
-
-  * **os**: Permite acceder a funcionalidades del sistema operativo, como limpiar consola o detectar rutas.
-
-* **Base de datos**:
- 
-  * **PostgreSQL**: Motor de base de datos relacional que almacena toda la información del sistema.
-
-## 🔗 Diagrama tecnológico
+**Capybara Films** se basa en Python 3.x y un conjunto de tecnologías y patrones clave para su operación. Estos elementos aseguran la eficiencia y robustez del sistema, desde la conexión a la base de datos hasta la gestión de fechas y la interacción con el sistema operativo. <br>
+El siguiente diagrama ilustra los componentes tecnológicos fundamentales:
 
 ```mermaid
 graph TD
@@ -279,6 +254,30 @@ graph TD
 
     E --> H
 ```
+
+## 🔧 Tecnologías y patrones principales:
+
+* **Python 3.x**: Lenguaje principal de desarrollo, conocido por su simplicidad y potencia.
+
+* **Patrones de Arquitectura**:
+
+  * **DAO (Data Access Object)**: Para separar el acceso a la base de datos del resto de la lógica.
+
+  * **Arquitectura en capas**: Divide el sistema en niveles bien definidos (presentación, servicios, acceso a datos, persistencia), lo que mejora la organización y mantenimiento del código.
+
+  * **Modelo de dominio**: Representación clara de entidades como `Cliente`, `Película`, `Reserva`, entre otras. 
+
+* **Librerías de Python**:
+
+  * **psycopg2**: Driver oficial para conectarse a bases de datos PostgreSQL desde Python.
+
+  * **datetime**: Facilita la gestión de fechas y horarios, útil para funciones como horarios de películas o generación de tickets.
+
+  * **os**: Permite acceder a funcionalidades del sistema operativo, como limpiar consola o detectar rutas.
+
+* **Base de datos**:
+ 
+  * **PostgreSQL**: Motor de base de datos relacional que almacena toda la información del sistema.
 
 ---
 
