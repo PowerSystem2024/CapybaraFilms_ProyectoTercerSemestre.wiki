@@ -285,16 +285,25 @@ graph TD
 
 # ⚠️ Manejo de Errores
 
-Para mantener la robustez y evitar que el sistema se caiga, se implementaron varias estrategias de manejo de errores:
+**Capybara Films** fue diseñado con mecanismos de manejo de errores que aseguran que el sistema funcione de manera confiable incluso ante situaciones inesperadas. Estos mecanismos permiten evitar caídas, mantener la integridad de la base de datos y brindar una buena experiencia al usuario.
 
-Captura de excepciones: Se usan bloques try-except para controlar errores inesperados durante consultas y operaciones.
+## 🛡️ Estrategias implementadas:
 
-Mensajes claros: Cuando ocurre un error, se informa al usuario con mensajes explicativos.
+* **Captura de excepciones** <br>
+Se utilizan bloques try-except para detectar y manejar errores en operaciones críticas, evitando que el programa se detenga de forma abrupta.
 
-Rollback en transacciones: Si una reserva falla, se revierte para mantener la base de datos consistente.
+* **Mensajes claros para el usuario**<br>
+Cuando ocurre un error, se informa lo sucedido con mensajes explicativos que ayudan al usuario a entender el problema sin mostrar detalles técnicos.
 
-Validación de datos: Antes de ejecutar operaciones, se validan los datos ingresados para prevenir errores.
+* **Rollback en transacciones**<br>
+Si ocurre un fallo durante el proceso de reserva (por ejemplo, si no se puede asignar una butaca), el sistema revierte los cambios realizados para mantener la base de datos en un estado coherente.
 
-Limpieza de recursos: Se asegura cerrar conexiones y liberar recursos aunque haya errores.
+* **Validación de entradas**<br>
+Antes de realizar cualquier acción, los datos ingresados por el usuario son validados (por ejemplo, DNI, campos vacíos o formatos incorrectos), reduciendo la posibilidad de errores durante la ejecución.
 
-Degradación controlada: En casos de fallos, el sistema permite continuar con otras operaciones sin detenerse completamente.
+* **Limpieza de recursos**<br>
+El sistema se asegura de cerrar correctamente conexiones con la base de datos y liberar recursos, incluso si ocurre una excepción.
+
+* **Degradación controlada**<br>
+Ante errores que no son críticos, el sistema puede continuar con otras operaciones o permitir que el usuario intente una acción alternativa, sin forzar el cierre de la aplicación.
+
