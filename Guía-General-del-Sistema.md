@@ -241,7 +241,7 @@ graph TD
     E --> H
 ```
 
-<h2 id="detalles-de-tecnologias-y-patrones">🔧 Detalles de Tecnologías y patrones</h2>
+<h2 id="detalles-de-tecnologias-y-patrones">🔧 Explicación de Tecnologías y patrones</h2>
 
 * **Python 3.x**: Lenguaje principal de desarrollo, conocido por su simplicidad y potencia.
 
