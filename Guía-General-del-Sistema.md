@@ -168,7 +168,7 @@ El sistema cubre desde el registro de clientes hasta la generación del ticket f
 
 La siguiente tabla ofrece una descripción clara de las funcionalidades que cada componente facilita, las clases o entidades principales involucradas y su ubicación dentro del proyecto.
 
-| 💡 Componente / Funcionalidad | 🧱 Clases/Entidades | 📁 Ubicación | 🎯 Responsabilidad |
+| 💡 Componente | 🧱 Clases/Entidades | 📁 Ubicación | 🎯 Funcionalidad |
 |-------------------------------|--------------------|---------------|----------------------|
 | 🚀 Punto de entrada          | `main.py`          | `CapybaraFilms/main.py` | Iniciar la app y coordinar el flujo completo del sistema. |
 | 🔌 Conexión a base de datos  | `DatabaseConnection` | `data/DatabaseConnection.py` | Manejar y gestionar las conexiones seguras con la base de datos. |
