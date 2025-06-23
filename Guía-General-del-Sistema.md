@@ -316,4 +316,6 @@ Este sistema fue diseñado con mecanismos de manejo de errores que aseguran que 
 
 <br>
 
+---
+
 <div align="center"><a href="#inicio">⬆️ Volver arriba</a></div>
