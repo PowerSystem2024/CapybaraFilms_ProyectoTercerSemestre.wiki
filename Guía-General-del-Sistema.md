@@ -10,7 +10,7 @@ Bienvenido a la guía general de Capybara Films, donde vas a encontrar una expli
 
 Esta guía está pensada para ayudarte a entender los fundamentos del sistema, tanto si eres un desarrollador como si simplemente quieres conocer cómo funciona todo "por dentro".
 
-## Contenido: 
+## 📖 Contenido: 
 
 * [🏗️ Arquitectura General del Sistema](#arquitectura-general-del-sistema)
     * [🧱 Explicación por Capas](#explicacion-por-capas)
@@ -285,5 +285,6 @@ graph TD
 
 * **Degradación controlada**: Ante errores que no son críticos, el sistema puede continuar con otras operaciones o permitir que el usuario intente una acción alternativa, sin forzar el cierre de la aplicación.
 
-<br><br>
+<br>
+
 <div align="center"><a href="#inicio">⬆️ Volver arriba</a></div>
