@@ -3,8 +3,10 @@
 * [🏠 Inicio](Home)
 * [📘 Guía General del Sistema](./Guía-General-del-Sistema)
 ### 🖥️ Referencia Técnica
-  * 🏗️ Estructura del proyecto
-  * 🗃️ Estructura de la Base de Datos
+  * [🏗️ Arquitectura del Sistema](./Arquitectura-del-Sistema)
+  * [🗃️ Estructura de la Base de Datos](./Estructura-de-la-Base-de-Datos)
+  * [📂 Detalle por Módulo](./Detalle-por-Módulo)
+  * 📁 Estructura del Proyecto
   * 📁 data/
   * 📁 domain/entities/
   * 📁 daos/ 
