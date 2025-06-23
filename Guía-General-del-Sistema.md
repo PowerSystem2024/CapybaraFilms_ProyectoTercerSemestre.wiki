@@ -132,7 +132,7 @@ graph TD
     style F1 fill:#e6f0ff,stroke:#666,color:#000
     style G1 fill:#e6f0ff,stroke:#666,color:#000
 ```
-### 🔍 Explicación paso a paso del flujo
+## 🔍 Explicación paso a paso del flujo
 
 **1️⃣ Verificar Cliente** <br>
 Se valida si el cliente ya está registrado usando `ServicioValidacion` y `ClienteDAO`. Si no lo está, se le solicita registrarse.
@@ -157,114 +157,129 @@ Se presenta un resumen con todos los datos: cliente, película, sala, butacas, c
 
 --- 
 
-# 🧩 Funcionalidades y Componentes Clave del Sistema 
+# 🧪 Funcionalidades del Sistema
 
-| Funcionalidad         | Descripción breve                                           | Elementos principales                   |
-|-----------------------|-------------------------------------------------------------|------------------------------------------|
-| Registro de clientes  | Alta y validación de clientes con DNI                      | `Cliente`, `ClienteDAO`, `ServicioValidacion` |
-| Cartelera interactiva | Muestra películas disponibles para reservar                 | `Pelicula`, `PeliculaDAO`                |
-| Reserva de butacas    | Selección y validación de butacas                          | `Butaca`, `ButacaDAO`, `Sala`            |
-| Reservas              | Registro completo de reserva con rollback si hay error     | `Reserva`, `ReservaDAO`                  |
-| Combos y snacks       | Agregado opcional de productos a la reserva                | `Candy`, `CandyDAO`, `TipoCandy`         |
-| Ticket/resumen final  | Muestra al usuario el detalle de su compra/reserva         | `Reserva.mostrar_resumen()`              |
-| Persistencia          | Guarda todo en la base de datos con seguridad y ACID       | `DatabaseConnection`, `PostgreSQL`       |
+**Capybara Films** está compuesto por distintas funcionalidades clave que permiten gestionar todo el proceso de reserva en un cine desde la consola, garantizando una experiencia fluida y validada en cada paso.
+El sistema cubre desde el registro de clientes hasta la generación del ticket final, incluyendo funciones opcionales como la compra de combos. Cada acción está validada y respaldada por acceso a la base de datos con transacciones seguras.
+
+El siguiente cuadro resume las principales funcionalidades del sistema, con una breve descripción y las clases involucradas:
+
+|✨ Funcionalidad       |📝 Descripción breve                                       | 🧩 Elementos principales                        |
+|-----------------------|------------------------------------------------------------|----------------------------------------------|
+|👤 Registro de clientes  | Alta y validación de clientes con DNI                      | `Cliente`, `ClienteDAO`, `ServicioValidacion`|
+|🎬 Catalogo de Películas | Muestra películas disponibles para reservar                | `Pelicula`, `PeliculaDAO`                    |
+|💺 Reserva de Butacas    | Selección y validación de butacas                          | `Butaca`, `ButacaDAO`, `TipoButaca`          |
+|🏛️ Asignación de Sala    | Asignación automática de sala                              | `Sala`, `SalaDAO`                            |
+|🗂️ Reservas              | Registro completo de reserva con rollback si hay error     | `Reserva`, `ReservaDAO`, `DetalleReserva`    |
+|🍿 Combos y snacks       | Agregado opcional de productos a la reserva                | `Candy`, `CandyDAO`, `TipoCandy`             |
+|🎟️ Ticket/resumen final  | Muestra al usuario el detalle de su compra/reserva         | `Reserva.mostrar_resumen()`                  |
+|💾 Persistencia          | Guarda los datos de forma segura y confiable               | `DatabaseConnection`                         |
+
+---
+
+# 🧩 Componentes Clave del Sistema 
+
+Cada funcionalidad del sistema está construida a partir de componentes específicos: clases, entidades y módulos que colaboran para cumplir su rol dentro de la app.
+
+En esta sección vas a encontrar una descripción clara de qué hace cada parte del sistema, cómo se relaciona con los demás y dónde se encuentra en el proyecto.
 
 |💡 Componentes |🧱 Clases/Entidades |📁 Ubicación |🎯 Responsabilidad | 
 |--------------|------------------|---------------|----------------------|
-|Punto de entrada| `main.py` | `CapybaraFilms/main.py`| Iniciar la app y coordinar el flujo completo|
-|Conexión a base de datos| `DatabaseConnection` | `data/DatabaseConnection.py` | Manejo de conexiones a la base de datos|
-|Gestión de clientes | `Cliente`, `ClienteDAO` | `domain/entities/Cliente.py`, <br> `daos/ClienteDAO.py` | Alta, búsqueda y validación de clientes|
-|Gestión de películas | `Pelicula`, `PeliculaDAO` | `domain/entities/Pelicula.py`, <br> `daos/PeliculaDAO.py`| Consulta y selección de películas|
-|Gestión de salas | `Sala`, `SalaDAO` | `domain/entities/Sala.py`, <br> `daos/SalaDAO.py` | Asignación de salas a películas |
-|Gestión de butacas| `Butaca`, `ButacaDAO` | `domain/entities/Butaca.py`, <br> `daos/ButacaDAO.py` | Consulta y asignación de asientos disponibles|
-|Sistema de reservas | `Reserva`, `ReservaDAO` | `domain/entities/Reserva.py`, <br> `daos/ReservaDAO.py` | Registro de reservas y estado de cada una|
-|Ventas de combos|`Candy`, `CandyDAO` | domain/entities/Cany.py`, <br> `daos/CandyDAO.py` | Gestión de productos extra como combos y snacks|
-|Lógica del sistema | `CineServices` | `services/cine_services.py` | Coordina todos los pasos de la reserva|
-|Validaciones | `ServicioValidacion` | `services/ServicioValidacion.py` | Aplica validaciones como DNI y campos vacíos |
-
-# 🧪 Funcionalidades del Sistema
-
-Capybara Films ofrece varias funcionalidades para gestionar el cine desde la consola:
-
-Registro de clientes: Permite ingresar y validar datos de nuevos clientes.
-
-Catálogo de películas: Lista dinámica con las películas disponibles para reservar.
-
-Gestión de salas y butacas: Asignación automática de salas y selección interactiva de butacas.
-
-Sistema de reservas: Reserva segura y con capacidad de deshacer cambios si hay errores.
-
-Venta de combos: Opcional, para agregar snacks y combos durante la reserva.
-
-Generación de resumen: Muestra un ticket con todos los detalles de la reserva y el precio final.
-
-Persistencia confiable: Guarda toda la información en la base de datos con transacciones ACID.
+|🚀 Punto de entrada| `main.py` | `CapybaraFilms/main.py`| Iniciar la app y coordinar el flujo completo|
+|🔌 Conexión a base de datos| `DatabaseConnection` | `data/DatabaseConnection.py` | Manejo de conexiones a la base de datos|
+|👤 Gestión de clientes | `Cliente`, `ClienteDAO` | `domain/entities/Cliente.py`, <br> `daos/ClienteDAO.py` | Alta, búsqueda y validación de clientes|
+|🎬 Gestión de películas | `Pelicula`, `PeliculaDAO` | `domain/entities/Pelicula.py`, <br> `daos/PeliculaDAO.py`| Consulta y selección de películas|
+|🏛️ Gestión de salas | `Sala`, `SalaDAO` | `domain/entities/Sala.py`, <br> `daos/SalaDAO.py` | Asignación de salas a películas |
+|💺 Gestión de butacas| `Butaca`, `ButacaDAO` | `domain/entities/Butaca.py`, <br> `daos/ButacaDAO.py` | Consulta y asignación de asientos disponibles|
+|🗂️ Sistema de reservas | `Reserva`, `ReservaDAO` | `domain/entities/Reserva.py`, <br> `daos/ReservaDAO.py` | Registro de reservas y estado de cada una|
+|🍿 Ventas de combos|`Candy`, `CandyDAO` | `domain/entities/Cany.py`, <br> `daos/CandyDAO.py` | Gestión de productos extra como combos y snacks|
+|🔧 Lógica del sistema | `CineServices` | `services/cine_services.py` | Coordina todos los pasos de la reserva|
+|🛡️ Validaciones | `ServicioValidacion` | `services/ServicioValidacion.py` | Aplica validaciones como DNI y campos vacíos |
 
 ---
 
-# 🧩 Componentes Principales
-Capybara Films está compuesto por varios módulos y clases que trabajan juntos para cumplir con las funciones del sistema. Cada componente tiene una tarea específica:
+# 📋 Validaciones y Reglas de negocio
 
-main.py: Es el punto de entrada del programa, donde comienza el flujo principal.
+Además del flujo general y los componentes que vimos antes, **Capybara Films** aplica una serie de reglas de negocio y validaciones en cada paso del proceso, para asegurar que la información sea coherente y que la experiencia del usuario sea fluida.
 
-ServicioValidacion: Valida que los datos ingresados por el usuario sean correctos.
+Estas reglas están implementadas a lo largo de las diferentes capas del sistema: desde la validación de entradas del usuario, hasta restricciones internas para garantizar reservas correctas, películas válidas y butacas disponibles.
 
-CineServices: Contiene la lógica principal del sistema, coordinando las acciones del usuario.
+A continuación se muestra un resumen de las validaciones clave en cada paso del flujo:
 
-DAOs (Data Access Objects): Clases encargadas de manejar la comunicación con la base de datos. Incluyen:
-
-ClienteDAO (gestión de clientes)
-
-PeliculaDAO (gestión de películas)
-
-SalaDAO (gestión de salas)
-
-ButacaDAO (gestión de butacas)
-
-ReservaDAO (gestión de reservas)
-
-CandyDAO (gestión de combos y snacks)
-
-DatabaseConnection: Maneja la conexión y operaciones con la base de datos PostgreSQL.
-
----
-
-# 📋 Validaciones y Reglas del Sistema
-Para garantizar que todo funcione correctamente, Capybara Films aplica reglas importantes en cada etapa:
-
-El cliente debe estar registrado para poder reservar.
-
-La película seleccionada debe existir y estar disponible.
-
-La sala debe tener capacidad suficiente para las entradas solicitadas.
-
-Las butacas elegidas deben estar libres y ser válidas.
-
-La reserva se realiza de forma atómica para evitar errores o duplicados.
-
-Los combos son opcionales y se pueden agregar después de seleccionar las butacas.
-
-Se muestra siempre un resumen final para confirmar toda la reserva antes de finalizar.
-
-Estas reglas se implementan en las distintas capas del sistema para evitar errores y asegurar la integridad de los datos.
+🔢 Paso | ⚙️ Función ejecutada | 🧪 Validación aplicada | 📏 Regla de negocio
+-- | -- | -- | --
+1️⃣ Verificar cliente | `verificar_y_validar_cliente()` | `ServicioValidacion` | El cliente debe estar registrado antes de continuar
+2️⃣ Elegir película | `elegir_pelicula()` | `CineServices` | La película debe existir y estar disponible en cartelera
+3️⃣ Seleccionar sala y entradas | `seleccionar_sala_y_entradas()` | `CineServices` | La sala debe tener capacidad suficiente para las entradas solicitadas
+4️⃣ Seleccionar butacas | `seleccionar_butacas()` | `ButacaDAO` | Las butacas deben estar libres y ser válidas
+5️⃣ Crear reserva | `crear_reserva()` | `ReservaDAO` | La reserva debe bloquear las butacas para evitar conflictos (reserva atómica)
+6️⃣ Seleccionar combos | `seleccionar_combos()` | `CandyDAO` | Los combos son opcionales y se validan si se seleccionan
+7️⃣ Mostrar resumen | `mostrar_resumen()` | `Reserva` | Se confirma toda la información ingresada antes del pago
 
 ---
 
 # 💻 Tecnologías Utilizadas
 
-Este sistema está construido con herramientas y tecnologías enfocadas en la estabilidad y facilidad de uso:
+Capybara Films está desarrollado principalmente en Python 3.x, aprovechando un conjunto de patrones y librerías que facilitan la gestión eficiente de la aplicación desde consola y la interacción con la base de datos.
 
-Python 3.x: Lenguaje principal para todo el código.
+## 🔧 Tecnologías y patrones principales:
 
-PostgreSQL: Base de datos relacional donde se almacenan todos los datos.
+* **Python 3.x**: Lenguaje principal de desarrollo, conocido por su simplicidad y potencia.
 
-psycopg2: Librería para conectar Python con PostgreSQL.
+* **Patrones de Arquitectura**:
 
-Patrón DAO (Data Access Object): Para separar la lógica de acceso a datos de la lógica de negocio.
+  * **DAO (Data Access Object)**: Para separar el acceso a la base de datos del resto de la lógica.
 
-Arquitectura por capas: Organiza el código en capas que manejan presentación, lógica y datos.
+  * **Arquitectura en capas**: Divide el sistema en niveles bien definidos (presentación, servicios, acceso a datos, persistencia), lo que mejora la organización y mantenimiento del código.
 
-Mermaid (para documentación): Usado para crear diagramas visuales que explican la estructura y flujo del sistema.
+  * **Modelo de dominio**: Representación clara de entidades como `Cliente`, `Película`, `Reserva`, entre otras. 
+
+* **Librerías de Python**:
+
+  * **psycopg2**: Driver oficial para conectarse a bases de datos PostgreSQL desde Python.
+
+  * **datetime**: Facilita la gestión de fechas y horarios, útil para funciones como horarios de películas o generación de tickets.
+
+  * **os**: Permite acceder a funcionalidades del sistema operativo, como limpiar consola o detectar rutas.
+
+* **Base de datos**:
+ 
+  * **PostgreSQL**: Motor de base de datos relacional que almacena toda la información del sistema.
+
+## 🔗 Diagrama tecnológico
+
+```mermaid
+graph TD
+    %% Nodo Central
+    A[**Python 3.x**<br>Entorno de Ejecución Principal]
+
+    %% Patrones de Arquitectura
+    subgraph Patrones de Arquitectura
+        B[**Patrón DAO**<br>Acceso a Datos]
+        C[**Arquitectura por Capas**<br>Separación de Responsabilidades]
+        D[**Modelo de Dominio**<br>Entidades del Negocio]
+    end
+
+    %% Librerías de Python
+    subgraph Librerías de Python
+        E[**psycopg2**<br>PostgreSQL Driver]
+        F[**datetime**<br>Manejo de Fechas/Horas]
+        G[**os**<br>Operaciones de Consola]
+    end
+
+    %% Base de Datos
+    H[**PostgreSQL**<br>Motor de Base de Datos]
+
+    %% Conexiones
+    A --> B
+    A --> C
+    A --> D
+    A --> E
+    A --> F
+    A --> G
+
+    E --> H
+```
 
 ---
 
