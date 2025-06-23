@@ -4,6 +4,7 @@
 * [📘 Guía General del Sistema](./Guía-General-del-Sistema)
 ### 🖥️ Referencia Técnica
   * 🏗️ Estructura del proyecto
+  * 🗃️ Estructura de la Base de Datos
   * 📁 data/
   * 📁 domain/entities/
   * 📁 daos/ 
@@ -14,6 +15,4 @@
   * 🛠️ Cómo contribuir
   * 🧪 Probar el Sistema Paso a Paso
   * 🐞 Errores Comunes y Soluciones
-  * 🗃️ Estructura de la Base de Datos
-
 
