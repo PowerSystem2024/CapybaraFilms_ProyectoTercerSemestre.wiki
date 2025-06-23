@@ -1,11 +1,10 @@
-<div align="center">
+<div align="center" >
 
 ![banner-sistema](https://github.com/user-attachments/assets/ba019916-a643-4723-9dc9-83dc501f5bde)
 
 </div>
 
-
-# 🎯 Introducción
+<h1 id="inicio">🎯 Introducción</h1>
 
 Bienvenido a la guía general de Capybara Films, donde vas a encontrar una explicación clara de cómo está construido este sistema, cuáles son sus partes principales, y cómo se relacionan entre sí para permitir la gestión de un cine desde la consola.
 
@@ -307,3 +306,5 @@ El sistema se asegura de cerrar correctamente conexiones con la base de datos y 
 * **Degradación controlada**<br>
 Ante errores que no son críticos, el sistema puede continuar con otras operaciones o permitir que el usuario intente una acción alternativa, sin forzar el cierre de la aplicación.
 
+
+<div align="center"><a href="#inicio">⬆️ Volver arriba</a></div>
