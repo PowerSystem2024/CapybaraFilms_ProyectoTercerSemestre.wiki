@@ -176,8 +176,9 @@ La siguiente tabla ofrece una descripción clara de las funcionalidades que cada
 | 🎬 Gestión de películas      | `Pelicula`, `PeliculaDAO` | `domain/entities/Pelicula.py`, <br> `daos/PeliculaDAO.py`| Consultar y gestionar la selección de películas disponibles en cartelera. |
 | 🏛️ Gestión de salas         | `Sala`, `SalaDAO`  | `domain/entities/Sala.py`, <br> `daos/SalaDAO.py` | Administrar la asignación de salas a las películas y su disponibilidad. |
 | 💺 Gestión de butacas        | `Butaca`, `ButacaDAO` | `domain/entities/Butaca.py`, <br> `daos/ButacaDAO.py` | Consultar el estado y gestionar la asignación de asientos disponibles en las salas. |
-| 🗂️ Sistema de reservas      | `Reserva`, `ReservaDAO` | `domain/entities/Reserva.py`, <br> `daos/ReservaDAO.py` | Registrar y mantener el estado completo de las reservas, incluyendo la gestión transaccional. |
-| 🍿 Ventas de combos         | `Candy`, `CandyDAO` | `domain/entities/Cany.py`, <br> `daos/CandyDAO.py` | Gestionar la selección y adición de productos extra (combos, snacks) a la reserva. |
+| 🗂️ Sistema de reservas      | `Reserva`, `ReservaDAO`, <br> `DetalleReservaDAO` | `domain/entities/Reserva.py`, <br> `daos/ReservaDAO.py`, <br> `daos/DetalleReservaDAO.py` | Registrar y mantener el estado completo de las reservas, incluyendo la gestión transaccional. |
+| 🍿 Ventas de combos         | `Candy`, `CandyDAO`,<br> `DetalleCandyDAO` | `domain/entities/Candy.py`, <br> `daos/CandyDAO.py`, <br> `daos/DetalleCandyDAO.py` | Gestionar la selección y adición de productos extra (combos, snacks) a la reserva. |
+🏷️ Tipos y Enumeraciones | `TipoButaca`, `TipoCandy`, <br> `FormatoPelicula`, `Ubicacion` | `domain/entities/types/TipoButaca.py`, <br> `domain/entities/types/TipoCandy.py`, <br> `domain/entities/types/FormatoPelicula.py`, <br> `domain/entities/types/Ubicacion.py` | Definir y gestionar valores predefinidos para características de entidades (ej. tipos de butaca, formatos de película). |
 | 🔧 Lógica del sistema       | `CineServices`     | `services/cine_services.py` | Coordinar y orquestar todos los pasos y reglas de negocio del proceso de reserva. |
 | 🛡️ Validaciones             | `ServicioValidacion` | `services/ServicioValidacion.py` | Aplicar validaciones de datos (ej. formato de DNI, campos obligatorios) para asegurar la integridad de la entrada. |
 
