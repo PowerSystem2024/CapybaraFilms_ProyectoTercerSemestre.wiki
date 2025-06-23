@@ -157,6 +157,31 @@ Se presenta un resumen con todos los datos: cliente, película, sala, butacas, c
 
 --- 
 
+# 🧩 Funcionalidades y Componentes Clave del Sistema 
+
+| Funcionalidad         | Descripción breve                                           | Elementos principales                   |
+|-----------------------|-------------------------------------------------------------|------------------------------------------|
+| Registro de clientes  | Alta y validación de clientes con DNI                      | `Cliente`, `ClienteDAO`, `ServicioValidacion` |
+| Cartelera interactiva | Muestra películas disponibles para reservar                 | `Pelicula`, `PeliculaDAO`                |
+| Reserva de butacas    | Selección y validación de butacas                          | `Butaca`, `ButacaDAO`, `Sala`            |
+| Reservas              | Registro completo de reserva con rollback si hay error     | `Reserva`, `ReservaDAO`                  |
+| Combos y snacks       | Agregado opcional de productos a la reserva                | `Candy`, `CandyDAO`, `TipoCandy`         |
+| Ticket/resumen final  | Muestra al usuario el detalle de su compra/reserva         | `Reserva.mostrar_resumen()`              |
+| Persistencia          | Guarda todo en la base de datos con seguridad y ACID       | `DatabaseConnection`, `PostgreSQL`       |
+
+|💡 Componentes |🧱 Clases/Entidades |📁 Ubicación |🎯 Responsabilidad | 
+|--------------|------------------|---------------|----------------------|
+|Punto de entrada| `main.py` | `CapybaraFilms/main.py`| Iniciar la app y coordinar el flujo completo|
+|Conexión a base de datos| `DatabaseConnection` | `data/DatabaseConnection.py` | Manejo de conexiones a la base de datos|
+|Gestión de clientes | `Cliente`, `ClienteDAO` | `domain/entities/Cliente.py`, <br> `daos/ClienteDAO.py` | Alta, búsqueda y validación de clientes|
+|Gestión de películas | `Pelicula`, `PeliculaDAO` | `domain/entities/Pelicula.py`, <br> `daos/PeliculaDAO.py`| Consulta y selección de películas|
+|Gestión de salas | `Sala`, `SalaDAO` | `domain/entities/Sala.py`, <br> `daos/SalaDAO.py` | Asignación de salas a películas |
+|Gestión de butacas| `Butaca`, `ButacaDAO` | `domain/entities/Butaca.py`, <br> `daos/ButacaDAO.py` | Consulta y asignación de asientos disponibles|
+|Sistema de reservas | `Reserva`, `ReservaDAO` | `domain/entities/Reserva.py`, <br> `daos/ReservaDAO.py` | Registro de reservas y estado de cada una|
+|Ventas de combos|`Candy`, `CandyDAO` | domain/entities/Cany.py`, <br> `daos/CandyDAO.py` | Gestión de productos extra como combos y snacks|
+|Lógica del sistema | `CineServices` | `services/cine_services.py` | Coordina todos los pasos de la reserva|
+|Validaciones | `ServicioValidacion` | `services/ServicioValidacion.py` | Aplica validaciones como DNI y campos vacíos |
+
 # 🧪 Funcionalidades del Sistema
 
 Capybara Films ofrece varias funcionalidades para gestionar el cine desde la consola:
