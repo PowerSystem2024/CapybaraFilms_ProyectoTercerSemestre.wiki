@@ -248,7 +248,7 @@ graph TD
 
     D --> Cliente
 ```
-
+```mermaid
 graph TD
     subgraph Capa de Presentación
         A[🎬 main.py]
