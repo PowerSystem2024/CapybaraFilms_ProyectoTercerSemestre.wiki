@@ -81,3 +81,102 @@ Este módulo no contiene lógica de negocio, sino que se encarga de orquestar la
 * Selección de combos utilizando [`cine_services.seleccionar_combos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L76).
 
 * Visualización del resumen final con [`reserva.mostrar_resumen()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L89).
+
+<br>
+
+---
+
+# Capa de Servicios
+La Capa de Servicios se encarga de coordinar la lógica de negocio del sistema y gestionar los flujos de interacción entre el usuario y las distintas partes de la aplicación.
+
+Está compuesta por dos servicios principales:
+
+Servicios | Funcionalidad | Dependencias clave
+-- | -- | --
+`CineServices` | Flujo de reserva, interacción con el usuario, orquestación de pasos | Todos los DAO, `ServicioValidacion`
+`ServicioValidacion` | Validaciones, control de integridad, registro o recuperación de clientes | `DatabaseConnection`, `ClienteDAO`, `Cliente`
+
+> 📌 Esta capa **no realiza consultas SQL directas**, sino que se comunica con la base de datos **a través de los objetos DAO (Data Access Objects)** definidos en la capa de acceso a datos.
+
+
+### 📋 Métodos por servicio
+
+A continuación, se detallan los métodos principales implementados en cada uno de los servicios de esta capa. Esta descripción permite comprender rápidamente las responsabilidades internas de cada componente.
+
+
+#### Métodos de `CineServices`
+
+| Método                           | Descripción                                                                 |
+|----------------------------------|-----------------------------------------------------------------------------|
+| `verificar_y_validar_cliente()`  | Verifica si el cliente existe o lo registra manualmente.                   |
+| `elegir_pelicula()`              | Muestra películas disponibles y permite elegir una.                        |
+| `seleccionar_sala_y_entradas()`  | Muestra salas disponibles y solicita cantidad de entradas.                 |
+| `seleccionar_butacas()`          | Permite seleccionar butacas para las entradas compradas.                   |
+| `mostrar_matriz_butacas()`       | Visualiza la disposición de butacas en una sala.                           |
+| `seleccionar_combos()`           | Muestra el menú de combos y permite seleccionar varios.                    |
+| `solicitar_cantidad_entradas()`  | Pregunta al usuario cuántas entradas desea comprar.                        |
+| `butaca_esta_disponible()`       | Verifica si una butaca está libre o ocupada.                               |
+| `get_butaca()`                   | Retorna una butaca según su ubicación (fila y columna).                    |
+| `_solicitar_ubicacion()`         | Solicita una fila y columna para ubicar la butaca.                         |
+| `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
+| `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
+
+#### Métodos de `ServicioValidacion`
+
+| Método                         | Tipo      | Descripción                                                                 |
+|--------------------------------|-----------|-----------------------------------------------------------------------------|
+| [`buscar_o_registrar_cliente()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19) | Instancia | Interactúa con la base de datos para registrar o buscar un cliente por DNI.|
+| [`es_solo_digitos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L87)            | Estático  | Similar a `es_numero()`. Verifica si una cadena contiene solo dígitos.     |
+| [`es_numero()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L92)                  | Estático  | Verifica si el dato ingresado es un número. Equivale a `isdigit()`.        |
+| [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
+
+
+```mermaid
+graph LR
+    subgraph Capa de Servicios
+        CineServices_component[CineServices]
+        ServicioValidacion_component[ServicioValidacion]
+    end
+
+    subgraph Métodos de CineServices
+        verificar_y_validar_cliente
+        elegir_pelicula
+        seleccionar_sala_y_entradas
+        seleccionar_butacas
+        mostrar_matriz_butacas
+        seleccionar_combos
+        solicitar_cantidad_entradas
+        butaca_esta_disponible
+        get_butaca
+        _solicitar_ubicacion
+        obtener_precio_por_categoria
+        limpiar_pantalla
+    end
+
+    subgraph Métodos de ServicioValidacion
+        es_numero
+        es_solo_digitos
+        es_nombre_valido
+        buscar_o_registrar_cliente
+    end
+
+    CineServices_component --> verificar_y_validar_cliente
+    CineServices_component --> elegir_pelicula
+    CineServices_component --> seleccionar_sala_y_entradas
+    CineServices_component --> seleccionar_butacas
+    CineServices_component --> mostrar_matriz_butacas
+    CineServices_component --> seleccionar_combos
+    CineServices_component --> solicitar_cantidad_entradas
+    CineServices_component --> butaca_esta_disponible
+    CineServices_component --> get_butaca
+    CineServices_component --> _solicitar_ubicacion
+    CineServices_component --> obtener_precio_por_categoria
+    CineServices_component --> limpiar_pantalla
+
+    ServicioValidacion_component --> es_numero
+    ServicioValidacion_component --> es_solo_digitos
+    ServicioValidacion_component --> es_nombre_valido
+    ServicioValidacion_component --> buscar_o_registrar_cliente
+
+   CineServices_component --> ServicioValidacion_component
+```
