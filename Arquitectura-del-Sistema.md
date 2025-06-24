@@ -1,3 +1,5 @@
+## 🚧 En progreso 🚧
+
 # 🎯 Introducción
 
 Esta sección profundiza en la arquitectura por capas implementada en **Capybara Films**. Si todavía no leíste la [📘 Guía general del sistema](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/wiki/Gu%C3%ADa-General-del-Sistema#arquitectura-general-del-sistema), allí vas a encontrar una introducción más visual y resumida.
