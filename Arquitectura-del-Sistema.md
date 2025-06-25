@@ -100,7 +100,7 @@ Servicios | Funcionalidad | Dependencias clave
 
 > 📌 Esta capa **no realiza consultas SQL directas**, sino que se comunica con la base de datos **a través de los objetos DAO (Data Access Objects)** definidos en la capa de acceso a datos.
 
-## Diagrama 
+## Diagrama de Capa de Servicios
 
 El siguiente diagrama presenta una visión general de los métodos que componen los servicios principales de esta capa.
 Esto permite identificar rápidamente qué responsabilidades gestiona cada clase y cómo se distribuyen las operaciones dentro de la lógica de negocio.
@@ -153,7 +153,7 @@ graph LR
     ServicioValidacion_component --> es_nombre_valido
     ServicioValidacion_component --> buscar_o_registrar_cliente
 
-    CineServices_component --> ServicioValidacion_component
+
 ```
 
 
