@@ -114,17 +114,11 @@ graph LR
     end
 
     subgraph Métodos de CineServices
-        verificar_y_validar_cliente
+        verificar_y_validar_cliente 
         elegir_pelicula
         seleccionar_sala_y_entradas
         seleccionar_butacas
-        mostrar_matriz_butacas
         seleccionar_combos
-        solicitar_cantidad_entradas
-        butaca_esta_disponible
-        get_butaca
-        _solicitar_ubicacion
-        obtener_precio_por_categoria
         limpiar_pantalla
     end
 
@@ -176,14 +170,38 @@ Clase DAO | Entidad | Operaciones principales
 
 ---
 
+# Capa de Dominio
+
+```mermaid
+graph TD
+    subgraph Capa de Dominio
+        subgraph Entidades Principales
+            Reserva --> Cliente
+            Reserva --> Butaca
+            Reserva --> Sala
+            Reserva --> Candy
+            Pelicula
+        end
+
+        subgraph Tipos de Dominio
+            Butaca --> TipoButaca
+            Butaca --> Ubicacion
+            Candy --> TipoCandy
+            Pelicula --> FormatoPelicula
+        end
+    end
+```
+
+---
+
 # Capa de Persistencia
 
 La **Capa de Persistencia** se encarga de proporcionar la conectividad con la base de datos y la gestión de transacciones, aislando los detalles técnicos del resto del sistema.
 
 ### Responsabilidades principales:
-* Conexión a la base de datos mediante la clase DatabaseConnection, utilizando el adaptador psycopg2 para PostgreSQL.
+* Conexión a la base de datos mediante la clase `DatabaseConnection`, utilizando el adaptador psycopg2 para PostgreSQL.
 
-* Manejo automático de transacciones gracias al decorador @contextmanager.
+* Manejo automático de transacciones gracias al decorador `@contextmanager`.
 
 * Reintentos en caso de errores, como pérdida de conexión.
 
@@ -210,11 +228,23 @@ graph TD
 
 ---
 
+# ✅ Beneficios de la Arquitectura
+La arquitectura en capas adoptada por el sistema ofrece múltiples ventajas clave:
 
+* Separación de responsabilidades: Cada capa cumple un rol específico y bien definido, lo que permite una organización clara del código.
 
+* Inversión de dependencias: Las capas superiores dependen de abstracciones y no de implementaciones concretas, facilitando el desacoplamiento.
 
+* Testabilidad: La lógica de negocio está aislada de las dependencias externas, lo que permite realizar pruebas de manera más sencilla y controlada.
 
+* Mantenibilidad: Las modificaciones en una capa tienen un impacto mínimo sobre las demás, reduciendo el riesgo de errores colaterales.
 
+* Escalabilidad: Cada capa puede ser optimizada, ampliada o reemplazada de forma independiente sin afectar al sistema completo.
+
+Además, el uso del patrón DAO (Data Access Object) permite una abstracción limpia en el acceso a la base de datos, mientras que la capa de servicios encapsula flujos de trabajo de negocio complejos que interactúan con múltiples entidades del dominio.
+
+ 
+---
 (Usar estas tablas en /Services)
 
 ### 📋 Métodos por servicio
@@ -247,4 +277,6 @@ A continuación, se detallan los métodos principales implementados en cada uno 
 | [`es_solo_digitos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L87)            | Estático  | Similar a `es_numero()`. Verifica si una cadena contiene solo dígitos.     |
 | [`es_numero()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L92)                  | Estático  | Verifica si el dato ingresado es un número. Equivale a `isdigit()`.        |
 | [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
+
+---
 
