@@ -15,6 +15,7 @@ A continuación, se detalla el propósito y funcionamiento de cada una de las ca
 >📌 El sistema sigue una arquitectura por capas, combinada con el patrón DAO para el acceso a datos. Esta organización favorece la separación de 
 > responsabilidades y facilita el mantenimiento y la escalabilidad del proyecto.
 
+![ArquitecturaCapybaraFilms](https://github.com/user-attachments/assets/cde5cd2b-c33c-4e85-8fab-fb52eaf119ae)
 
 ```mermaid
 graph TD
