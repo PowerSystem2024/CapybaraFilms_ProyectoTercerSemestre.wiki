@@ -156,6 +156,62 @@ graph LR
 
 ```
 
+---
+
+# Capa de Acceso a Datos
+
+La **Capa de Acceso a Datos** implementa el patrón **DAO** *(Data Access Object)* para lograr una separación clara entre la lógica de negocio y las operaciones de base de datos.
+Cada entidad del dominio tiene una clase DAO asociada, que se encarga exclusivamente de consultar, modificar o persistir datos en la base de datos.
+
+Clase DAO | Entidad | Operaciones principales
+-- | -- | --
+`ClienteDAO` | Cliente | `buscar_por_dni()`, `crear_cliente()`
+`PeliculaDAO` | Pelicula | `obtener_todas()`
+`SalaDAO` | Sala | `buscar_por_pelicula()`
+`ButacaDAO` | Butaca | `butacas_por_sala()`, `actualizar_estado()`, `cantidad_butacas_disponibles()`
+`ReservaDAO` | Reserva | `crear_reserva()`
+`CandyDAO` | Candy | Operaciones de gestión de combos
+
+>📌 Esta capa permite que los servicios trabajen con los datos sin preocuparse por los detalles técnicos de las consultas SQL ni la estructura de la base de datos.
+
+---
+
+# Capa de Persistencia
+
+La **Capa de Persistencia** se encarga de proporcionar la conectividad con la base de datos y la gestión de transacciones, aislando los detalles técnicos del resto del sistema.
+
+### Responsabilidades principales:
+* Conexión a la base de datos mediante la clase DatabaseConnection, utilizando el adaptador psycopg2 para PostgreSQL.
+
+* Manejo automático de transacciones gracias al decorador @contextmanager.
+
+* Reintentos en caso de errores, como pérdida de conexión.
+
+* Seguridad transaccional con commits y rollbacks automáticos.
+
+## Diagrama de la Capa de Persistencia
+
+```mermaid
+graph TD
+    subgraph Clase DatabaseConnection
+        ejecutar_consulta[ejecutar_consulta<br>Ejecutar Modificaciones] --> manejar_cursor
+        obtener_datos[obtener_datos<br>Ejecutar Consultas] --> manejar_cursor
+        _conectar[_conectar<br>Configuración Inicial de Conexión]
+        manejar_cursor[manejar_cursor<br>Manejador de Contexto] --> _validar_conexion_activa[_validar_conexion_activa<br>Verificación de Salud de Conexión]
+        cerrar_conexion[cerrar_conexion<br>Limpieza]
+    end
+
+    subgraph Gestión de Conexiones
+        psycopg2[psycopg2<br>Adaptador PostgreSQL]
+        psycopg2 --> PostgreSQL_Database[(PostgreSQL)]
+    end
+    _conectar --> psycopg2
+```
+
+---
+
+
+
 
 
 
