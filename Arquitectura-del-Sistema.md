@@ -172,6 +172,8 @@ Clase DAO | Entidad | Operaciones principales
 
 # Capa de Dominio
 
+La Capa de Dominio representa el núcleo lógico del sistema. Contiene las entidades de negocio y tipos de dominio que modelan los conceptos fundamentales del cine. Esta capa encapsula las reglas de negocio y mantiene su independencia respecto a las demás capas, evitando preocupaciones técnicas.
+
 ```mermaid
 graph TD
     subgraph Capa de Dominio
@@ -191,6 +193,84 @@ graph TD
         end
     end
 ```
+
+## 🔑 Entidades Principales
+
+### 👤 Cliente
+La entidad Cliente representa a los usuarios del sistema. Incluye validaciones integradas para garantizar la integridad de los datos.
+📄 Ubicación en código: Cliente.py:3-10
+
+Validaciones clave:
+
+* Validación de DNI (solo números) – Cliente.py:37-40
+
+* Validación de nombres y apellidos (no vacíos) – Cliente.py:17-30
+
+* Validación básica de email – Cliente.py:47-50
+
+### 🎟️ Reserva
+Reserva actúa como agregado raíz, coordinando todos los componentes de una transacción de reserva de cine.
+📄 Reserva.py:8-26
+
+Funcionalidades destacadas:
+
+* Cálculo automático del precio total – Reserva.py:28-55
+
+* Generación de resumen detallado – Reserva.py:57-103
+
+### 🪑 Butaca
+Butaca representa los asientos del cine y gestiona su disponibilidad y ubicación.
+📄 Butaca.py:1-8
+
+Gestión de estado:
+
+* Disponibilidad (ocupada/libre) – Butaca.py:9-19
+
+* Ubicación en sala – Butaca.py:30-34
+
+### 🎬 Pelicula
+Gestiona la información de cada película disponible, incluyendo su título, duración, formato y descripción.
+📄 Pelicula.py:3-11
+
+### 🏟️ Sala
+Representa cada una de las salas físicas del cine. Incluye identificadores y asociaciones con películas.
+📄 Sala.py:2-13
+
+### 🍿 Candy
+Modela los productos de confitería disponibles en el cine (combos).
+📄 Candy.py:3-8
+
+## 🧩 Tipos de Dominio
+### 🎫 TipoButaca
+Enumeración que define las categorías de asientos con precios preestablecidos.
+📄 TipoButaca.py:3-9
+
+Categorías disponibles:
+
+* COMUN: $4000 (asiento estándar)
+
+* PREMIUM: $6500 (asiento mejorado)
+
+### 🍭 TipoCandy
+Enumeración que describe los tipos de combos de confitería, sus componentes y precios.
+📄 TipoCandy.py:4-14
+
+### 🎥 FormatoPelicula
+Define los formatos en los que se puede proyectar una película (2D, 3D, etc.) junto con su costo adicional.
+📄 FormatoPelicula.py:10-18
+
+### 📍 Ubicacion
+Tipo de valor que representa la posición espacial de una butaca (fila y columna).
+📄 Ubicacion.py:1-8
+
+## Integración con otras capas
+La Capa de Dominio interactúa con el resto del sistema de la siguiente forma:
+
+Capa | Uso de la Capa de Dominio
+-- | --
+Capa de Servicios | Implementa la lógica de negocio utilizando las entidades de dominio
+Capa de Datos (DAO) | Convierte registros de base de datos en objetos de dominio (y viceversa)
+Capa de Presentación | Consume las entidades de forma indirecta, a través de los servicios expuestos al usuario
 
 ---
 
@@ -279,4 +359,5 @@ A continuación, se detallan los métodos principales implementados en cada uno 
 | [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
 
 ---
+
 
