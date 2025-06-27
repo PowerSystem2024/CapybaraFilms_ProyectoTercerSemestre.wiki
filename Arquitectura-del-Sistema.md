@@ -15,59 +15,13 @@ A continuación, se detalla el propósito y funcionamiento de cada una de las ca
 >📌 El sistema sigue una arquitectura por capas, combinada con el patrón DAO para el acceso a datos. Esta organización favorece la separación de 
 > responsabilidades y facilita el mantenimiento y la escalabilidad del proyecto.
 
-![ArquitecturaCapybaraFilms](https://github.com/user-attachments/assets/cde5cd2b-c33c-4e85-8fab-fb52eaf119ae)
-
-```mermaid
-graph TD
-    subgraph **Capa de Presentación**
-        A[🎬 main.py]
-    end
-
-    subgraph **Capa de Servicios**
-        B[CineServices]
-        C[ServicioValidacion]
-    end
-
-    subgraph **Capa de Acceso a Datos**
-        D[📂 ClienteDAO]
-        E[📂 PeliculaDAO]
-        F[📂 SalaDAO]
-        G[📂 ButacaDAO]
-        H[📂 ReservaDAO]
-        I[📂 CandyDAO]
-    end
-
-    subgraph **Capa de Persistencia**
-        J[🛢️ DatabaseConnection]
-        K[(PostgreSQL)]
-    end
-
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
-    B --> I
-    D --> J
-    E --> J
-    F --> J
-    G --> J
-    H --> J
-    I --> J
-    J --> K
-```
+![ArquitecturaCapybaraFilms](https://github.com/user-attachments/assets/1aaf5fcc-09a3-445e-a8ab-905a345a34ff)
 
 # Capa de Presentación
 
 La Capa de Presentación actúa como el punto de entrada del sistema y coordina el flujo principal de trabajo del proceso de reserva. En esta aplicación, está representada únicamente por el archivo `main.py`.
 
 Este módulo no contiene lógica de negocio, sino que se encarga de orquestar las llamadas a los distintos servicios del sistema, manejar errores, y asegurar que los pasos se ejecuten en orden.
-
-|Componentes | Funcionalidad | Métodos clave |
-|------------|---------------|---------------|
-|`main.py`  |  Orquestación del flujo, manejo de errores, limpieza de recursos | `main()` |
 
 ## 📋 Pasos del flujo de trabajo orquestados por `main.py`
 
@@ -173,7 +127,7 @@ Clase DAO | Entidad | Operaciones principales
 
 # Capa de Dominio
 
-La Capa de Dominio representa el núcleo lógico del sistema. Contiene las entidades de negocio y tipos de dominio que modelan los conceptos fundamentales del cine. Esta capa encapsula las reglas de negocio y mantiene su independencia respecto a las demás capas, evitando preocupaciones técnicas.
+La **Capa de Dominio** representa el núcleo lógico del sistema. Contiene las entidades de negocio y tipos de dominio que modelan los conceptos fundamentales del cine. Esta capa encapsula las reglas de negocio y mantiene su independencia respecto a las demás capas, evitando preocupaciones técnicas.
 
 ```mermaid
 graph TD
@@ -280,7 +234,7 @@ Capa de Presentación | Consume las entidades de forma indirecta, a través de l
 La **Capa de Persistencia** se encarga de proporcionar la conectividad con la base de datos y la gestión de transacciones, aislando los detalles técnicos del resto del sistema.
 
 ### Responsabilidades principales:
-* Conexión a la base de datos mediante la clase `DatabaseConnection`, utilizando el adaptador psycopg2 para PostgreSQL.
+* Conexión a la base de datos mediante la clase `DatabaseConnection`, utilizando el adaptador `psycopg2` para PostgreSQL hospedado en **Railway** como proveedor de base de datos en la nube.
 
 * Manejo automático de transacciones gracias al decorador `@contextmanager`.
 
@@ -288,21 +242,21 @@ La **Capa de Persistencia** se encarga de proporcionar la conectividad con la ba
 
 * Seguridad transaccional con commits y rollbacks automáticos.
 
-## Diagrama de la Capa de Persistencia
+## Diagrama de DatabaseConnection
 
 ```mermaid
 graph TD
     subgraph Clase DatabaseConnection
-        ejecutar_consulta[ejecutar_consulta<br>Ejecutar Modificaciones] --> manejar_cursor
-        obtener_datos[obtener_datos<br>Ejecutar Consultas] --> manejar_cursor
-        _conectar[_conectar<br>Configuración Inicial de Conexión]
-        manejar_cursor[manejar_cursor<br>Manejador de Contexto] --> _validar_conexion_activa[_validar_conexion_activa<br>Verificación de Salud de Conexión]
-        cerrar_conexion[cerrar_conexion<br>Limpieza]
+        ejecutar_consulta[**ejecutar_consulta**<br>Ejecutar Modificaciones] --> manejar_cursor
+        obtener_datos[**obtener_datos**<br>Ejecutar Consultas] --> manejar_cursor
+        _conectar[**_conectar**<br>Configuración Inicial de Conexión]
+        manejar_cursor[**manejar_cursor**<br>Manejador de Contexto] --> _validar_conexion_activa[**_validar_conexion_activa**<br>Verificación de Salud de Conexión]
+        cerrar_conexion[**cerrar_conexion**<br>Limpieza]
     end
 
     subgraph Gestión de Conexiones
-        psycopg2[psycopg2<br>Adaptador PostgreSQL]
-        psycopg2 --> PostgreSQL_Database[(PostgreSQL)]
+        psycopg2[**psycopg2**<br>Adaptador PostgreSQL]
+        psycopg2 --> PostgreSQL_Database[(**PostgreSQL en Railway**)]
     end
     _conectar --> psycopg2
 ```
@@ -312,17 +266,17 @@ graph TD
 # ✅ Beneficios de la Arquitectura
 La arquitectura en capas adoptada por el sistema ofrece múltiples ventajas clave:
 
-* Separación de responsabilidades: Cada capa cumple un rol específico y bien definido, lo que permite una organización clara del código.
+* **Separación de responsabilidades**: Cada capa cumple un rol específico y bien definido, lo que permite una organización clara del código.
 
-* Inversión de dependencias: Las capas superiores dependen de abstracciones y no de implementaciones concretas, facilitando el desacoplamiento.
+* **Inversión de dependencias**: Las capas superiores dependen de abstracciones y no de implementaciones concretas, facilitando el desacoplamiento.
 
-* Testabilidad: La lógica de negocio está aislada de las dependencias externas, lo que permite realizar pruebas de manera más sencilla y controlada.
+* **Testabilidad**: La lógica de negocio está aislada de las dependencias externas, lo que permite realizar pruebas de manera más sencilla y controlada.
 
-* Mantenibilidad: Las modificaciones en una capa tienen un impacto mínimo sobre las demás, reduciendo el riesgo de errores colaterales.
+* **Mantenibilidad**: Las modificaciones en una capa tienen un impacto mínimo sobre las demás, reduciendo el riesgo de errores colaterales.
 
-* Escalabilidad: Cada capa puede ser optimizada, ampliada o reemplazada de forma independiente sin afectar al sistema completo.
+* **Escalabilidad**: Cada capa puede ser optimizada, ampliada o reemplazada de forma independiente sin afectar al sistema completo.
 
-Además, el uso del patrón DAO (Data Access Object) permite una abstracción limpia en el acceso a la base de datos, mientras que la capa de servicios encapsula flujos de trabajo de negocio complejos que interactúan con múltiples entidades del dominio.
+Además, el uso del patrón **DAO** *(Data Access Object)* permite una abstracción limpia en el acceso a la base de datos, mientras que la capa de servicios encapsula flujos de trabajo de negocio complejos que interactúan con múltiples entidades del dominio.
 
  
 ---
