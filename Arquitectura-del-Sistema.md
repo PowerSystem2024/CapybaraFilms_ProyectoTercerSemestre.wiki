@@ -7,37 +7,79 @@ Esta sección profundiza en la arquitectura por capas implementada en **Capybara
 A continuación, se detalla el propósito y funcionamiento de cada una de las capas del sistema desde una perspectiva más técnica, incluyendo decisiones de diseño, responsabilidades, y cómo interactúan entre sí.
 
 ## 📑 Contenido: 
+* Arquitectura del Sistema
+* Capa de Presentación
+* Capa de Servicios
+* Capa de Acceso a Datos
+* Capa de Dominio
+* Capa de Persistencia
+* Beneficios de la Arquitectura
 
 ---
 
-# 📊 Diagrama de la Arquitectura del Sistema
+# 🏗️ Arquitectura del Sistema
 
 >📌 El sistema sigue una arquitectura por capas, combinada con el patrón DAO para el acceso a datos. Esta organización favorece la separación de 
 > responsabilidades y facilita el mantenimiento y la escalabilidad del proyecto.
 
 ![ArquitecturaCapybaraFilms](https://github.com/user-attachments/assets/1aaf5fcc-09a3-445e-a8ab-905a345a34ff)
 
+---
+
 # 🖥️ Capa de Presentación
 
-La Capa de Presentación actúa como el punto de entrada del sistema y coordina el flujo principal de trabajo del proceso de reserva. En esta aplicación, está representada únicamente por el archivo `main.py`.
+La Capa de Presentación actúa como el punto de entrada del sistema y coordina el flujo principal del proceso de reserva. En esta aplicación, está representada por el archivo `main.py`.
 
-Este módulo no contiene lógica de negocio, sino que se encarga de orquestar las llamadas a los distintos servicios del sistema, manejar errores, y asegurar que los pasos se ejecuten en orden.
+Aunque no contiene lógica de negocio, esta capa es responsable de inicializar y conectar todas las partes del sistema antes de comenzar la ejecución. También se encarga de manejar errores y asegurar que los pasos del flujo se ejecuten en orden y de forma segura.
 
-## 📋 Pasos del flujo de trabajo orquestados por `main.py`
 
-* Verificación o registro del cliente a través de [`cine_services.verificar_y_validar_cliente()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L40).
+## ⚙️ Inicialización de dependencias
 
-* Selección de película con [`cine_services.elegir_pelicula()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L47).
+Antes de iniciar el proceso de reserva, `main.py` configura manualmente todos los componentes necesarios del sistema. Esta inicialización de dependencias incluye:
 
-* Selección de sala y cantidad de entradas mediante [`cine_services.seleccionar_sala_y_entradas()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L54).
+- **Instancia única de conexión a la base de datos**: Se crea un solo objeto `DatabaseConnection`, compartido entre todos los DAOs.
 
-* Selección de butacas con [`cine_services.seleccionar_butacas()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L61).
+- **Creación de DAOs**: Se instancian los objetos `ClienteDAO`, `PeliculaDAO`, `SalaDAO`, `ButacaDAO`, `ReservaDAO` y `CandyDAO`, cada uno con la conexión previamente creada.
 
-* Creación de la reserva con [`reserva_dao.crear_reserva()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L69).
+- **Instanciación de servicios**: Se configura el servicio `CineServices`, al que se le inyectan los DAOs y el `ServicioValidacion`.
 
-* Selección de combos utilizando [`cine_services.seleccionar_combos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L76).
+Este patrón de **inyección de dependencias manual** permite que cada componente reciba exactamente lo que necesita sin crear sus propias dependencias internas, lo que facilita el mantenimiento y las pruebas del sistema.
 
-* Visualización del resumen final con [`reserva.mostrar_resumen()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L89).
+[📄 Ver código en `main.py`, líneas 19–29](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L20-L29)
+
+
+## 🛡️ Validación secuencial del flujo
+
+El flujo de reserva sigue un patrón de validación paso a paso, donde cada etapa depende del éxito de la anterior. Si algo falla, la ejecución se detiene inmediatamente para evitar inconsistencias.
+
+Características clave de este enfoque:
+
+- **Ejecución inmediata ante fallos**: Si una función devuelve `None` o datos inválidos, el programa hace `return` y no continúa con los siguientes pasos.
+
+- **Mensajes contextuales**: Cada validación fallida genera un mensaje claro al usuario, indicando el motivo del error.
+
+- **Integridad del sistema**: Esto asegura que no se creen reservas con datos incompletos o inválidos.
+
+[📄 Ver ejemplo en `main.py`, líneas 41–43](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L43-L45)
+
+
+## 📋 Pasos del Flujo de Reserva llevados a cabo por `main.py`
+
+A continuación, se listan los pasos del flujo de reserva coordinado desde `main.py`, junto con sus enlaces al código correspondiente:
+
+* Verificación o registro del cliente → [`cine_services.verificar_y_validar_cliente()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L42)
+
+* Selección de película → [`cine_services.elegir_pelicula()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L49)
+
+* Selección de sala y entradas → [`cine_services.seleccionar_sala_y_entradas()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L56)
+
+* Selección de butacas → [`cine_services.seleccionar_butacas()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L63)
+
+* Creación de reserva → [`reserva_dao.crear_reserva()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L71)
+
+* Selección de combos → [`cine_services.seleccionar_combos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L78)
+
+* Visualización del resumen final → [`reserva.mostrar_resumen()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L91)
 
 <br>
 
@@ -55,55 +97,6 @@ Servicios | Funcionalidad | Dependencias clave
 
 > 📌 Esta capa **no realiza consultas SQL directas**, sino que se comunica con la base de datos **a través de los objetos DAO (Data Access Objects)** definidos en la capa de acceso a datos.
 
-## 📊 Diagrama de Capa de Servicios
-
-El siguiente diagrama presenta una visión general de los métodos que componen los servicios principales de esta capa.
-Esto permite identificar rápidamente qué responsabilidades gestiona cada clase y cómo se distribuyen las operaciones dentro de la lógica de negocio.
-
-```mermaid
-
-graph LR
-    subgraph Capa de Servicios
-        CineServices_component[CineServices]
-        ServicioValidacion_component[ServicioValidacion]
-    end
-
-    subgraph Métodos de CineServices
-        verificar_y_validar_cliente 
-        elegir_pelicula
-        seleccionar_sala_y_entradas
-        seleccionar_butacas
-        seleccionar_combos
-        limpiar_pantalla
-    end
-
-    subgraph Métodos de ServicioValidacion
-        es_numero
-        es_solo_digitos
-        es_nombre_valido
-        buscar_o_registrar_cliente
-    end
-
-    CineServices_component --> verificar_y_validar_cliente
-    CineServices_component --> elegir_pelicula
-    CineServices_component --> seleccionar_sala_y_entradas
-    CineServices_component --> seleccionar_butacas
-    CineServices_component --> mostrar_matriz_butacas
-    CineServices_component --> seleccionar_combos
-    CineServices_component --> solicitar_cantidad_entradas
-    CineServices_component --> butaca_esta_disponible
-    CineServices_component --> get_butaca
-    CineServices_component --> _solicitar_ubicacion
-    CineServices_component --> obtener_precio_por_categoria
-    CineServices_component --> limpiar_pantalla
-
-    ServicioValidacion_component --> es_numero
-    ServicioValidacion_component --> es_solo_digitos
-    ServicioValidacion_component --> es_nombre_valido
-    ServicioValidacion_component --> buscar_o_registrar_cliente
-
-
-```
 
 ---
 
