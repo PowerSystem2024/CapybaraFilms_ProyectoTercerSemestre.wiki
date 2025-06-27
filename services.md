@@ -1,3 +1,53 @@
+## 📊 Diagrama de Capa de Servicios
+
+El siguiente diagrama presenta una visión general de los métodos que componen los servicios principales de esta capa.
+Esto permite identificar rápidamente qué responsabilidades gestiona cada clase y cómo se distribuyen las operaciones dentro de la lógica de negocio.
+
+```mermaid
+
+graph LR
+    subgraph Capa de Servicios
+        CineServices_component[CineServices]
+        ServicioValidacion_component[ServicioValidacion]
+    end
+
+    subgraph Métodos de CineServices
+        verificar_y_validar_cliente 
+        elegir_pelicula
+        seleccionar_sala_y_entradas
+        seleccionar_butacas
+        seleccionar_combos
+        limpiar_pantalla
+    end
+
+    subgraph Métodos de ServicioValidacion
+        es_numero
+        es_solo_digitos
+        es_nombre_valido
+        buscar_o_registrar_cliente
+    end
+
+    CineServices_component --> verificar_y_validar_cliente
+    CineServices_component --> elegir_pelicula
+    CineServices_component --> seleccionar_sala_y_entradas
+    CineServices_component --> seleccionar_butacas
+    CineServices_component --> mostrar_matriz_butacas
+    CineServices_component --> seleccionar_combos
+    CineServices_component --> solicitar_cantidad_entradas
+    CineServices_component --> butaca_esta_disponible
+    CineServices_component --> get_butaca
+    CineServices_component --> _solicitar_ubicacion
+    CineServices_component --> obtener_precio_por_categoria
+    CineServices_component --> limpiar_pantalla
+
+    ServicioValidacion_component --> es_numero
+    ServicioValidacion_component --> es_solo_digitos
+    ServicioValidacion_component --> es_nombre_valido
+    ServicioValidacion_component --> buscar_o_registrar_cliente
+
+
+```
+
 (Usar estas tablas en /Services)
 
 ### 📋 Métodos por servicio
