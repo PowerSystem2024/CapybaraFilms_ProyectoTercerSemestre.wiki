@@ -6,7 +6,7 @@ Esta sección profundiza en la arquitectura por capas implementada en **Capybara
 
 A continuación, se detalla el propósito y funcionamiento de cada una de las capas del sistema desde una perspectiva más técnica, incluyendo decisiones de diseño, responsabilidades, y cómo interactúan entre sí.
 
-## 📑 Contenido: 
+## 📖 Contenido: 
 * [🏗️ Arquitectura del Sistema](#arquitectura-del-sistema)
 * [🖥️ Capa de Presentación](#capa-de-presentacion)
 * [🧠 Capa de Servicios](#capa-de-servicios)
