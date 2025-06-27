@@ -7,17 +7,19 @@ Esta sección profundiza en la arquitectura por capas implementada en **Capybara
 A continuación, se detalla el propósito y funcionamiento de cada una de las capas del sistema desde una perspectiva más técnica, incluyendo decisiones de diseño, responsabilidades, y cómo interactúan entre sí.
 
 ## 📑 Contenido: 
-* Arquitectura del Sistema
-* Capa de Presentación
-* Capa de Servicios
-* Capa de Acceso a Datos
-* Capa de Dominio
-* Capa de Persistencia
-* Beneficios de la Arquitectura
+* [🏗️ Arquitectura del Sistema](#arquitectura-del-sistema)
+* [🖥️ Capa de Presentación](#capa-de-presentacion)
+* [🧠 Capa de Servicios](#capa-de-servicios)
+* [💾 Capa de Acceso a Datos](#capa-de-acceso-a-datos)
+* [🧱 Capa de Dominio](#capa-de-dominio)
+  * [🔑 Entidades Principales](#entidades-principales)
+  * [🧩 Tipos de Dominio](#tipos-de-dominio)
+* [🛢 Capa de Persistencia](#capa-de-persistencia)
+* [✅ Beneficios de la Arquitectura](#benificios-de-la-arquitectura)
 
 ---
 
-# 🏗️ Arquitectura del Sistema
+<h1 id="arquitectura-del-sistema"> 🏗️ Arquitectura del Sistema</h1>
 
 >📌 El sistema sigue una arquitectura por capas, combinada con el patrón DAO para el acceso a datos. Esta organización favorece la separación de 
 > responsabilidades y facilita el mantenimiento y la escalabilidad del proyecto.
@@ -26,7 +28,7 @@ A continuación, se detalla el propósito y funcionamiento de cada una de las ca
 
 ---
 
-# 🖥️ Capa de Presentación
+<h1 id="capa-de-presentacion"> 🖥️ Capa de Presentación</h1>
 
 La Capa de Presentación actúa como el punto de entrada del sistema y coordina el flujo principal del proceso de reserva. En esta aplicación, está representada por el archivo `main.py`.
 
@@ -85,22 +87,21 @@ A continuación, se listan los pasos del flujo de reserva coordinado desde `main
 
 ---
 
-# 🧠 Capa de Servicios
+<h1 id="capa-de-servicios"> 🧠 Capa de Servicios</h1>
 La Capa de Servicios se encarga de coordinar la lógica de negocio del sistema y gestionar los flujos de interacción entre el usuario y las distintas partes de la aplicación.
 
 Está compuesta por dos servicios principales:
 
 Servicios | Funcionalidad | Dependencias clave
 -- | -- | --
-`CineServices` | Flujo de reserva, interacción con el usuario, orquestación de pasos | Todos los DAO, `ServicioValidacion`
-`ServicioValidacion` | Validaciones, control de integridad, registro o recuperación de clientes | `DatabaseConnection`, `ClienteDAO`, `Cliente`
+`CineServices` |Gestiona todo el flujo de reserva, orquesta los pasos e interactúa con el usuario | Todos los DAO, `ServicioValidacion`
+`ServicioValidacion` |Realiza validaciones, controla la integridad de los datos y gestiona clientes | `DatabaseConnection`, `ClienteDAO`, `Cliente`
 
 > 📌 Esta capa **no realiza consultas SQL directas**, sino que se comunica con la base de datos **a través de los objetos DAO (Data Access Objects)** definidos en la capa de acceso a datos.
 
-
 ---
 
-# 💾 Capa de Acceso a Datos
+<h1 id="capa-de-acceso-a-datos"> 💾 Capa de Acceso a Datos</h1>
 
 La **Capa de Acceso a Datos** implementa el patrón **DAO** *(Data Access Object)* para lograr una separación clara entre la lógica de negocio y las operaciones de base de datos.
 Cada entidad del dominio tiene una clase DAO asociada, que se encarga exclusivamente de consultar, modificar o persistir datos en la base de datos.
@@ -118,7 +119,7 @@ Clase DAO | Entidad | Operaciones principales
 
 ---
 
-# 🧱 Capa de Dominio
+<h1 id="capa-de-dominio"> 🧱 Capa de Dominio</h1>
 
 La **Capa de Dominio** representa el núcleo lógico del sistema. Contiene las entidades de negocio y tipos de dominio que modelan los conceptos fundamentales del cine. Esta capa encapsula las reglas de negocio y mantiene su independencia respecto a las demás capas, evitando preocupaciones técnicas.
 
@@ -142,87 +143,77 @@ graph TD
     end
 ```
 
-## 🔑 Entidades Principales
+<h2 id="entidades-principales"> 🔑 Entidades Principales</h2>
 
-### 👤 Cliente
+### 💠 Cliente
 La entidad Cliente representa a los usuarios del sistema. Incluye validaciones integradas para garantizar la integridad de los datos.
-📄 Ubicación en código: Cliente.py:3-10
 
-Validaciones clave:
+**Validaciones clave**:
 
-* Validación de DNI (solo números) – Cliente.py:37-40
+* Validación de DNI (solo números) – [`Cliente.py:37-40`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Cliente.py#L36-L40)
 
-* Validación de nombres y apellidos (no vacíos) – Cliente.py:17-30
+* Validación de nombres y apellidos (no vacíos) – [`Cliente.py:17-30`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Cliente.py#L17-L30)
 
-* Validación básica de email – Cliente.py:47-50
+* Validación básica de email – [`Cliente.py:47-50`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Cliente.py#L47-L50)
 
-### 🎟️ Reserva
+### 💠 Reserva
 Reserva actúa como agregado raíz, coordinando todos los componentes de una transacción de reserva de cine.
-📄 Reserva.py:8-26
 
-Funcionalidades destacadas:
+**Funcionalidades destacadas**:
 
-* Cálculo automático del precio total – Reserva.py:28-55
+* Cálculo automático del precio total – [`Reserva.py:28-55`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Reserva.py#L28-L55)
 
-* Generación de resumen detallado – Reserva.py:57-103
+* Generación de resumen detallado – [`Reserva.py:57-103`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Reserva.py#L57-L103)
 
-### 🪑 Butaca
+### 💠 Butaca
 Butaca representa los asientos del cine y gestiona su disponibilidad y ubicación.
-📄 Butaca.py:1-8
 
-Gestión de estado:
+**Gestión de estado**:
 
-* Disponibilidad (ocupada/libre) – Butaca.py:9-19
+* Disponibilidad (ocupada/libre) – [`Butaca.py:9-19`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Butaca.py#L9-L19)
 
-* Ubicación en sala – Butaca.py:30-34
+* Ubicación en sala – [`Butaca.py:30-34`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Butaca.py#L30-L34)
 
-### 🎬 Pelicula
+### 💠 Pelicula
 Gestiona la información de cada película disponible, incluyendo su título, duración, formato y descripción.
-📄 Pelicula.py:3-11
 
-### 🏟️ Sala
+### 💠 Sala
 Representa cada una de las salas físicas del cine. Incluye identificadores y asociaciones con películas.
-📄 Sala.py:2-13
 
-### 🍿 Candy
+### 💠 Candy
 Modela los productos de confitería disponibles en el cine (combos).
-📄 Candy.py:3-8
 
-## 🧩 Tipos de Dominio
-### 🎫 TipoButaca
+<h2 id="tipos-de-dominio"> 🧩 Tipos de Dominio</h2>
+### 💠 TipoButaca
 Enumeración que define las categorías de asientos con precios preestablecidos.
-📄 TipoButaca.py:3-9
 
-Categorías disponibles:
+**Categorías disponibles**:
 
-* COMUN: $4000 (asiento estándar)
+* **COMUN**: $4000 (asiento estándar)
 
-* PREMIUM: $6500 (asiento mejorado)
+* **PREMIUM**: $6500 (asiento mejorado)
 
-### 🍭 TipoCandy
+### 💠 TipoCandy
 Enumeración que describe los tipos de combos de confitería, sus componentes y precios.
-📄 TipoCandy.py:4-14
 
-### 🎥 FormatoPelicula
+### 💠 FormatoPelicula
 Define los formatos en los que se puede proyectar una película (2D, 3D, etc.) junto con su costo adicional.
-📄 FormatoPelicula.py:10-18
 
-### 📍 Ubicacion
+### 💠 Ubicacion
 Tipo de valor que representa la posición espacial de una butaca (fila y columna).
-📄 Ubicacion.py:1-8
 
-## Integración con otras capas
-La Capa de Dominio interactúa con el resto del sistema de la siguiente forma:
+## 🔗 Integración con otras capas
+La **Capa de Dominio** interactúa con el resto del sistema de la siguiente forma:
 
 Capa | Uso de la Capa de Dominio
 -- | --
-Capa de Servicios | Implementa la lógica de negocio utilizando las entidades de dominio
-Capa de Datos (DAO) | Convierte registros de base de datos en objetos de dominio (y viceversa)
-Capa de Presentación | Consume las entidades de forma indirecta, a través de los servicios expuestos al usuario
+**🧠 Capa de Servicios** | Implementa la lógica de negocio utilizando las entidades de dominio
+**💾 Capa de Acceso a Datos (DAO)** | Convierte registros de base de datos en objetos de dominio (y viceversa)
+**🛢 Capa de Presentación** | Consume las entidades de forma indirecta, a través de los servicios expuestos al usuario
 
 ---
 
-# 🛢 Capa de Persistencia
+<h1 id="capa-de-persistencia"> 🛢 Capa de Persistencia</h1>
 
 La **Capa de Persistencia** se encarga de proporcionar la conectividad con la base de datos y la gestión de transacciones, aislando los detalles técnicos del resto del sistema.
 
@@ -256,7 +247,7 @@ graph TD
 
 ---
 
-# ✅ Beneficios de la Arquitectura
+<h1 id="beneficios-de-la-arquitectura"> ✅ Beneficios de la Arquitectura</h1>
 La arquitectura en capas adoptada por el sistema ofrece múltiples ventajas clave:
 
 * **Separación de responsabilidades**: Cada capa cumple un rol específico y bien definido, lo que permite una organización clara del código.
