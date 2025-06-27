@@ -1,4 +1,4 @@
-## 🚧 En progreso 🚧
+![arquitc](https://github.com/user-attachments/assets/85686a6b-4e1a-40da-a049-2f796ad59096)
 
 <h1 id="inicio">🎯 Introducción</h1>
 
