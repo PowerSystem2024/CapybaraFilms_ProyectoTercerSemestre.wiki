@@ -15,7 +15,7 @@ A continuación, se detalla el propósito y funcionamiento de cada una de las ca
   * [🔑 Entidades Principales](#entidades-principales)
   * [🧩 Tipos de Dominio](#tipos-de-dominio)
 * [🛢 Capa de Persistencia](#capa-de-persistencia)
-* [✅ Beneficios de la Arquitectura](#benificios-de-la-arquitectura)
+* [✅ Beneficios de la Arquitectura](#beneficios-de-la-arquitectura)
 
 ---
 
