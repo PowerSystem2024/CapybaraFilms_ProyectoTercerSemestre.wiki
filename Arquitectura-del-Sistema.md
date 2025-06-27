@@ -6,18 +6,18 @@ Esta sección profundiza en la arquitectura por capas implementada en **Capybara
 
 A continuación, se detalla el propósito y funcionamiento de cada una de las capas del sistema desde una perspectiva más técnica, incluyendo decisiones de diseño, responsabilidades, y cómo interactúan entre sí.
 
-## Contenido: 
+## 📑 Contenido: 
 
 ---
 
-# Diagrama de la Arquitectura del Sistema
+# 📊 Diagrama de la Arquitectura del Sistema
 
 >📌 El sistema sigue una arquitectura por capas, combinada con el patrón DAO para el acceso a datos. Esta organización favorece la separación de 
 > responsabilidades y facilita el mantenimiento y la escalabilidad del proyecto.
 
 ![ArquitecturaCapybaraFilms](https://github.com/user-attachments/assets/1aaf5fcc-09a3-445e-a8ab-905a345a34ff)
 
-# Capa de Presentación
+# 🖥️ Capa de Presentación
 
 La Capa de Presentación actúa como el punto de entrada del sistema y coordina el flujo principal de trabajo del proceso de reserva. En esta aplicación, está representada únicamente por el archivo `main.py`.
 
@@ -43,7 +43,7 @@ Este módulo no contiene lógica de negocio, sino que se encarga de orquestar la
 
 ---
 
-# Capa de Servicios
+# 🧠 Capa de Servicios
 La Capa de Servicios se encarga de coordinar la lógica de negocio del sistema y gestionar los flujos de interacción entre el usuario y las distintas partes de la aplicación.
 
 Está compuesta por dos servicios principales:
@@ -55,7 +55,7 @@ Servicios | Funcionalidad | Dependencias clave
 
 > 📌 Esta capa **no realiza consultas SQL directas**, sino que se comunica con la base de datos **a través de los objetos DAO (Data Access Objects)** definidos en la capa de acceso a datos.
 
-## Diagrama de Capa de Servicios
+## 📊 Diagrama de Capa de Servicios
 
 El siguiente diagrama presenta una visión general de los métodos que componen los servicios principales de esta capa.
 Esto permite identificar rápidamente qué responsabilidades gestiona cada clase y cómo se distribuyen las operaciones dentro de la lógica de negocio.
@@ -107,7 +107,7 @@ graph LR
 
 ---
 
-# Capa de Acceso a Datos
+# 💾 Capa de Acceso a Datos
 
 La **Capa de Acceso a Datos** implementa el patrón **DAO** *(Data Access Object)* para lograr una separación clara entre la lógica de negocio y las operaciones de base de datos.
 Cada entidad del dominio tiene una clase DAO asociada, que se encarga exclusivamente de consultar, modificar o persistir datos en la base de datos.
@@ -125,7 +125,7 @@ Clase DAO | Entidad | Operaciones principales
 
 ---
 
-# Capa de Dominio
+# 🧱 Capa de Dominio
 
 La **Capa de Dominio** representa el núcleo lógico del sistema. Contiene las entidades de negocio y tipos de dominio que modelan los conceptos fundamentales del cine. Esta capa encapsula las reglas de negocio y mantiene su independencia respecto a las demás capas, evitando preocupaciones técnicas.
 
@@ -229,11 +229,11 @@ Capa de Presentación | Consume las entidades de forma indirecta, a través de l
 
 ---
 
-# Capa de Persistencia
+# 🛢 Capa de Persistencia
 
 La **Capa de Persistencia** se encarga de proporcionar la conectividad con la base de datos y la gestión de transacciones, aislando los detalles técnicos del resto del sistema.
 
-### Responsabilidades principales:
+### 📌 Responsabilidades principales:
 * Conexión a la base de datos mediante la clase `DatabaseConnection`, utilizando el adaptador `psycopg2` para PostgreSQL hospedado en **Railway** como proveedor de base de datos en la nube.
 
 * Manejo automático de transacciones gracias al decorador `@contextmanager`.
@@ -242,7 +242,7 @@ La **Capa de Persistencia** se encarga de proporcionar la conectividad con la ba
 
 * Seguridad transaccional con commits y rollbacks automáticos.
 
-## Diagrama de DatabaseConnection
+## 📊 Diagrama de DatabaseConnection
 
 ```mermaid
 graph TD
