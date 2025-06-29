@@ -25,6 +25,24 @@ El flujo de main.py sigue un patrón claro de inicialización y ejecución secue
 > Para detalles sobre los servicios de lógica de negocio, ver: CineServices
 > Para información sobre la conexión a base de datos, ver: DatabaseConnection
 
+```mermaid
+graph TD
+    main.py --> ClienteDAO
+    main.py --> PeliculaDAO
+    main.py --> SalaDAO
+    main.py --> ButacaDAO
+    main.py --> ReservaDAO
+    main.py --> CineServices
+    main.py --> CandyDAO
+
+    ClienteDAO --> DatabaseConnection
+    PeliculaDAO --> DatabaseConnection
+    SalaDAO --> DatabaseConnection
+    ButacaDAO --> DatabaseConnection
+    ReservaDAO --> DatabaseConnection
+    CandyDAO --> DatabaseConnection
+    main.py --> DatabaseConnection
+```
 
 <h1 id="inicializaciondecomponentes">🔗 Inicialización de Componentes</h1>
 
@@ -92,7 +110,7 @@ El punto de entrada orquesta un flujo de reserva en 7 pasos, validando en cada u
 
 <h1 id="manejodeerroresyrecursos">🛡️ Manejo de Errores y Recursos</h1>
 
-main.py utiliza bloques try-except-finally para garantizar la estabilidad y limpieza de recursos:
+`main.py` utiliza bloques `try-except-finally` para garantizar la estabilidad y limpieza de recursos:
 
 <pre><code class="language-python">try:
     # Flujo principal de reserva
@@ -104,6 +122,21 @@ finally:
     except Exception as e:
         print(f"Error cerrando la conexión: {e}")
 </code></pre>
+
+```mermaid
+graph TD
+    A[try: Flujo principal de reserva] --> B{except Exception: Registrar error crítico}
+    A --> C[finally: Cerrar conexión a la base de datos]
+    B --> C
+    C --> D[try: db_connection.cerrar_conexion]
+    D --> E{except: Registrar error al cerrar conexión}
+
+    style A fill:#f9f,stroke:#333,stroke-width:2px,font-color:#000;
+    style B fill:#fbb,stroke:#333,stroke-width:2px,font-color:#000;
+    style C fill:#ccf,stroke:#333,stroke-width:2px,font-color:#000;
+    style D fill:#9cf,stroke:#333,stroke-width:2px,font-color:#000;
+    style E fill:#fdd,stroke:#333,stroke-width:2px,font-color:#000;
+```
 
 ### ✳️ Manejo de errores críticos
 
