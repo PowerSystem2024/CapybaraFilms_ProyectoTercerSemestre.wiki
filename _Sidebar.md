@@ -5,8 +5,7 @@
 ### 🖥️ Referencia Técnica
   * [🏗️ Arquitectura del Sistema](./Arquitectura-del-Sistema)
   * [📄 main.py](./main)
-* #### 📁data/
-  * [📄 DatabaseConnection](./data/)
+  * [ 📁data/DatabaseConnection.py](./data/)
   * [📁 daos/](./daos)
   * [📁 domain/entities/](./domain)
   * [📁 services/](./services/)
