@@ -7,7 +7,7 @@
   * [🗃️ Estructura de la Base de Datos](./Estructura-de-la-Base-de-Datos)
   * [📂 Detalle por Módulo](./Detalle-por-Módulo)
   * 📁 Estructura del Proyecto
-  * 📁 data/
+  * [📁 data/](./data/)
   * 📁 domain/entities/
   * 📁 daos/ 
   * [📁 services/](./services/)
