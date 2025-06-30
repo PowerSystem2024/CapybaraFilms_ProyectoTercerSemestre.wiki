@@ -1,4 +1,4 @@
-<h1 id=""database">DatabaseConnection</h1>
+<h1 id="intro">Introducción</h1>
 
 Este documento detalla la infraestructura de conectividad a la base de datos proporcionada por la clase `DatabaseConnection`. Esta clase actúa como el componente central para la integración con PostgreSQL en el sistema **Capybara Films**, manejando la gestión de conexiones, el procesamiento de transacciones, la ejecución de consultas y la recuperación de errores para todas las operaciones de base de datos a lo largo de la aplicación.
 
@@ -6,13 +6,14 @@ Este documento detalla la infraestructura de conectividad a la base de datos pro
 
 * [1. Configuración de la Conexión](#config)
 * [2. Arquitectura de la Clase DatabaseConnection](#arquitectura)    
-* [3. Gestión del Ciclo de Vida de la Conexión (fusionada)](#gestiondelciclo)  
+* [3. Gestión del Ciclo de Vida de la Conexión](#gestiondelciclo)  
 * [4. Manejo de Transacciones](#manejo)  
 * [5. Interfaz de Ejecución de Consultas](#interfaz)  
 * [6. Ejemplos de Uso de DatabaseConnection en los DAOs](#ejemplos) 
 * [7. Manejo de Errores y Recuperación](#manejodeerrores)  
-* [8. Gestión de recursos](#gestionrecursos)  
-* [9. Integración con la Arquitectura del Sistema](#integracion)
+* [8. Integración con la Arquitectura del Sistema](#integracion)
+
+---
 
 <h1 id="config"> 1. Configuración de la Conexión</h1>
 
@@ -20,17 +21,17 @@ La clase `DatabaseConnection` está configurada para conectarse a una base de da
 
 Parámetro | Valor Predeterminado | Propósito
 --|---|--
-`database`  |  "railway" | Nombre de la base de datos objetivo
-`user`  | "postgres"  |  Cuenta de usuario de la base de datos
+`database`  |  railway | Nombre de la base de datos objetivo
+`user`  | postgres  |  Cuenta de usuario de la base de datos
 `password` | [hardcoded] | Credencial de autenticación
-`host` | "turntable.proxy.rlwy.net" | Nombre de host del proxy de Railway
-`port` | "44390" | Puerto del proxy de Railway
+`host` | turntable.proxy.rlwy.net | Nombre de host del proxy de Railway
+`port` | 44390 | Puerto del proxy de Railway
 
-La configuración de la conexión se almacena en una estructura de diccionario en `CapybaraFilms/data/DatabaseConnection.py:18-24` y se utiliza a lo largo del ciclo de vida de la conexión.
+La configuración de la conexión se almacena en una estructura de diccionario en [`CapybaraFilms/data/DatabaseConnection`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L18-L24) y se utiliza a lo largo del ciclo de vida de la conexión.
 
 ## Desempaquetado de Configuración  
   
-El método `_conectar()` utiliza el operador de desempaquetado `**` para pasar los parámetros de configuración a `psycopg2.connect()`. [2](#5-1)    
+El método `_conectar()` utiliza el operador de desempaquetado `**` para pasar los parámetros de configuración a `psycopg2.connect()`.  
   
 **¿Por qué se usa `**self.config`?**  
 - **Flexibilidad**: Permite pasar todos los parámetros del diccionario como argumentos nombrados  
@@ -47,6 +48,8 @@ psycopg2.connect(
     port=self.config["port"]  
 )
 ```
+
+---
 
 <h1 id="arquitectura">2. Arquitectura de la Clase DatabaseConnection</h1>
 
@@ -75,51 +78,43 @@ classDiagram
     DatabaseConnection "usa" --> psycopg2
 ```
 
-### Atributos Clave:
-`connection` : Objeto de conexión con la base de datos (`psycopg2.connection`).
+## Atributos Clave:
+* `connection` : Objeto de conexión con la base de datos (`psycopg2.connection`).
 
-`cursor`: Objeto cursor para ejecutar consultas (`psycopg2.cursor`).
+* `cursor`: Objeto cursor para ejecutar consultas (`psycopg2.cursor`).
 
-`config`: Diccionario que almacena los parámetros de configuración de la conexión.
+* `config`: Diccionario que almacena los parámetros de configuración de la conexión.
 
-### Métodos Clave:
-`__init__(self, database, user, password, host, port)`: Constructor de la clase, inicializa la configuración de la conexión.
+## Métodos Clave:
+* `__init__(self, database, user, password, host, port)`: Constructor de la clase, inicializa la configuración de la conexión.
 
-`_conectar(self)`: Método privado para establecer la conexión inicial con la base de datos y obtener un cursor.
+* `_conectar(self)`: Método privado para establecer la conexión inicial con la base de datos y obtener un cursor.
 
-`_validar_conexion_activa(self)`: Método privado para verificar la salud de la conexión y reconectar si es necesario.
+* `_validar_conexion_activa(self)`: Método privado para verificar la salud de la conexión y reconectar si es necesario.
 
-`manejar_cursor(self)`: Gestor de contexto (contextmanager) para operaciones transaccionales y gestión automática del cursor.
+* `manejar_cursor(self)`: Gestor de contexto (`contextmanager`) para operaciones transaccionales y gestión automática del cursor.
 
-`ejecutar_consulta(self, consulta, valores)`: Ejecuta consultas SQL que no devuelven resultados (INSERT, UPDATE, DELETE).
+* `ejecutar_consulta(self, consulta, valores)`: Ejecuta consultas SQL que no devuelven resultados (INSERT, UPDATE, DELETE).
 
-`obtener_datos(self, consulta, valores)`: Ejecuta consultas SQL que devuelven resultados (SELECT).
+* `obtener_datos(self, consulta, valores)`: Ejecuta consultas SQL que devuelven resultados (SELECT).
 
-`cerrar_conexion(self)`: Cierra de forma segura la conexión y el cursor de la base de datos.
+* `cerrar_conexion(self)`: Cierra de forma segura la conexión y el cursor de la base de datos.
+
+---
 
 <h1 id="gestiondelciclo">3. Gestión del Ciclo de Vida de la Conexión</h1>
 
 Esta sección abarca el manejo completo de la conexión a la base de datos, desde el establecimiento inicial hasta la limpieza final de recursos, proporcionando una visión integral del ciclo de vida de la conexión en el sistema Capybara Films.
 
-<h2>Establecimiento de la Conexión</h2>
+## Establecimiento de la Conexión
 
-La clase `DatabaseConnection` se inicializa automáticamente con los parámetros de conexión a PostgreSQL alojado en Railway. `DatabaseConnection.py:18-24` La configuración se almacena en un diccionario que incluye todos los parámetros necesarios para la conexión.
+La clase `DatabaseConnection` se inicializa automáticamente con los parámetros de conexión a PostgreSQL alojado en Railway. La configuración se almacena en un diccionario que incluye todos los parámetros necesarios para la conexión.
 
-El proceso de conexión se ejecuta automáticamente durante la inicialización de la clase: `DatabaseConnection.py:25-26`
+El proceso de conexión se ejecuta automáticamente durante la inicialización de la clase: [`DatabaseConnection.py:25-26`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L25-L26)
 
-### Parámetros de Configuración:
+## Validación y Recuperación de Conexión
 
-Parámetro | Valor Predeterminado | Propósito
--- | -- | --
-database | "railway" | Nombre de la base de datos objetivo
-user | "postgres" | Cuenta de usuario de la base de datos
-password | [hardcoded] | Credencial de autenticación
-host | "turntable.proxy.rlwy.net" | Nombre de host del proxy de Railway
-port | "44390" | Puerto del proxy de Railway
-
-<h2>Validación y Recuperación de Conexión</h2>
-
-El sistema implementa un mecanismo robusto de validación de conexión que verifica automáticamente el estado de la conexión antes de cada operación: DatabaseConnection.py:40-46
+El sistema implementa un mecanismo robusto de validación de conexión que verifica automáticamente el estado de la conexión antes de cada operación: [`DatabaseConnection.py:40-46`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L40-L46)
 
 ### Características de la validación:
 
@@ -128,15 +123,15 @@ El sistema implementa un mecanismo robusto de validación de conexión que verif
 * Recreación del cursor cuando es necesario
 * Logging informativo del proceso de reconexión
 
-<h2> Gestión de Cursores y Contexto Transaccional</h2>
+## Gestión de Cursores y Contexto Transaccional
 
-La gestión de cursores se realiza a través del gestor de contexto manejar_cursor(), que proporciona manejo automático de transacciones y limpieza de recursos: DatabaseConnection.py:48-60
+La gestión de cursores se realiza a través del gestor de contexto `manejar_cursor()`, que proporciona manejo automático de transacciones y limpieza de recursos: [`DatabaseConnection.py:48-60`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L48-L60)
 
 ### Funcionalidades del gestor de contexto:
 * Validación automática de conexión antes de cada operación
 * Commit automático en operaciones exitosas
 * Rollback automático en caso de excepciones
-* Recreación del cursor después de cada operación DatabaseConnection.py:59-60
+* Recreación del cursor después de cada operación [`DatabaseConnection.py:59-60`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/data/DatabaseConnection.py#L59-L60)
 
 ### Recreación Automática del Cursor  
   
@@ -147,9 +142,9 @@ Una característica importante del gestor de contexto es que el cursor se recrea
 - Garantiza que cada transacción tenga un cursor fresco  
 - Mejora la robustez del sistema ante errores de cursor
 
-<h2>Limpieza y Cierre de Recursos</h2>
+## Limpieza y Cierre de Recursos
 
-El método cerrar_conexion() proporciona una limpieza segura y completa de todos los recursos de base de datos:
+El método `cerrar_conexion()` proporciona una limpieza segura y completa de todos los recursos de base de datos:
 
 ### Proceso de limpieza:
 
@@ -160,67 +155,25 @@ El método cerrar_conexion() proporciona una limpieza segura y completa de todos
 
 <h2> Integración con el Sistema</h2>
 
-La clase DatabaseConnection se integra con toda la arquitectura del sistema a través del patrón de inyección de dependencias. Una sola instancia de conexión es compartida entre todos los DAOs del sistema: main.py:20-26
+La clase DatabaseConnection se integra con toda la arquitectura del sistema a través del patrón de inyección de dependencias. Una sola instancia de conexión es compartida entre todos los DAOs del sistema: [`main.py:20-26`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L20-L26)
 
 ### Patrón de uso en DAOs:
 
-* Cada DAO recibe una instancia de DatabaseConnection en su constructor
-* Los DAOs utilizan los métodos ejecutar_consulta() y obtener_datos() para interactuar con la base de datos
+* Cada DAO recibe una instancia de `DatabaseConnection` en su constructor
+* Los DAOs utilizan los métodos `ejecutar_consulta()` y `obtener_datos()` para interactuar con la base de datos
 * El manejo de transacciones y conexiones es transparente para los DAOs
-
-<h2>Diagrama del Ciclo de Vida Completo<h2>
 
 <h2>Beneficios del Diseño</h2>
 
 Esta arquitectura de gestión del ciclo de vida proporciona:
 
-* Resiliencia: Reconexión automática ante fallos de conexión
-* Consistencia: Manejo transaccional automático con commit/rollback
-* Eficiencia: Reutilización de conexiones y cursores
-* Simplicidad: Interfaz transparente para los DAOs
-* Robustez: Manejo integral de errores y limpieza de recursos
+* **Resiliencia**: Reconexión automática ante fallos de conexión
+* **Consistencia**: Manejo transaccional automático con commit/rollback
+* **Eficiencia**: Reutilización de conexiones y cursores
+* **Simplicidad**: Interfaz transparente para los DAOs
+* **Robustez**: Manejo integral de errores y limpieza de recursos
 
 El diseño asegura que todas las operaciones de base de datos en el sistema Capybara Films sean confiables, eficientes y mantengan la integridad de los datos a través de un manejo automático y transparente del ciclo de vida de la conexión.
-
-<h1 id="gestion"> Gestión de Conexiones</h1>
-
-El sistema de gestión de conexiones implementa el establecimiento, validación y recuperación automáticos de la conexión. El método `_conectar()` se encarga de la configuración inicial de la conexión, mientras que `_validar_conexion_activa()` asegura la salud de la conexión antes de las operaciones.
-
-<h2 id="flujo"> Flujo de Vida de la Conexión</h2>
-
-```mermaid
-sequenceDiagram
-    participant AL as Application Layer
-    participant DC as DatabaseConnection
-    participant PG as PostgreSQL
-
-    AL->>DC: _init_0
-    DC->>DC: _conectar
-    DC->>PG: psycopg2.connect**config
-    PG-->>DC: connection object
-    DC->>PG: connection.cursor
-    PG-->>DC: cursor object
-
-    loop For each operation
-        AL->>DC: ejecutar_consulta / obtener_datos
-        DC->>DC: _validar_conexion_activa
-
-        alt Connection is closed
-            DC->>DC: reconnect (_conectar)
-        end
-
-        DC->>DC: manejar_cursor
-        DC->>PG: execute query
-        PG-->>DC: results
-        DC-->>AL: results
-    end
-
-    AL->>DC: cerrar_conexion
-    DC->>PG: cursor.close / connection.close
-
-```
-
-El sistema intenta automáticamente la reconexión cuando detecta una conexión cerrada (`CapybaraFilms/data/DatabaseConnection.py:40-46`), asegurando operaciones de base de datos resilientes a lo largo del ciclo de vida de la aplicación.
 
 <h1 id="manejo">4. Manejo de Transacciones</h1>
 
@@ -249,33 +202,7 @@ graph TD
 
 El gestor de contexto (`CapybaraFilms/data/DatabaseConnection.py:48-60`) maneja el ciclo de vida completo de la transacción, incluyendo el rollback automático en caso de excepciones y la gestión del cursor para operaciones subsiguientes.
 
-<h1 id="gestion">Gestión de Contexto</h1>
-
-El método `manejar_cursor()` implementa el protocolo de gestión de contexto utilizando el decorador `@contextmanager`, proporcionando gestión automática de recursos para las operaciones de base de datos.
-
-
-<h2 id="flujodetrabajodelgestordecontexto">Flujo de Trabajo del Gestor de Contexto</h2>
-
-```mermaid
-graph TD
-    EnterContext[EnterContext] --> ValidateConnection[_validar_conexion_activa]
-    ValidateConnection --> YieldCursor[yield cursor]
-    YieldCursor --> ExecuteOperation[caller executes SQL]
-    ExecuteOperation --> CheckException{operation complete}
-
-    CheckException -- "no exception" --> Commit[connection.commit]
-    CheckException -- "exception occurred" --> Rollback[connection.rollback]
-
-    Rollback --> ReraisException[raise e]
-    ReraisException --> CleanupCursor[cursor.close]
-
-    Commit --> CleanupCursor
-    CleanupCursor --> ReopenCursor[cursor = connection.cursor]
-    ReopenCursor --> End[End]
-
-```
-
-Este patrón asegura que cada operación de base de datos tenga los límites de transacción y la limpieza de recursos adecuados, independientemente de si la operación tiene éxito o falla.
+---
 
 <h1 id="interfaz">5. Interfaz de Ejecución de Consultas</h1>
 
@@ -306,6 +233,8 @@ def obtener_datos(self, consulta, valores=None)
 <h2 id="consideraciones"> Consideraciones de los Métodos de Ejecución de Consultas</h2>
 
 Ambos métodos utilizan consultas parametrizadas para prevenir la inyección de SQL y aprovechan el gestor de contexto manejar_cursor() para garantizar la seguridad transaccional.
+
+---
 
 <h1 id="ejemplos">6. Ejemplos de Uso de DatabaseConnection en los DAOs</h1>
 
@@ -412,6 +341,8 @@ candy_dao = CandyDAO(db_connection)
 
 Estos ejemplos demuestran cómo `DatabaseConnection` proporciona una interfaz consistente y segura para todas las operaciones de base de datos en el sistema.
 
+---
+
 <h1 id="manejodeerrores">7. Manejo de Errores y Recuperación</h1>
 
 El sistema implementa un manejo de errores integral para las operaciones de base de datos, con manejo específico para diferentes tipos de excepciones de base de datos:
@@ -432,40 +363,9 @@ El manejo de errores asegura que:
 
 * Las excepciones se propagan correctamente al código que las invocó.
 
+---
 
-<h1 id="gestionrecursos">8. Gestión de Recursos</h1>
-
-La clase `DatabaseConnection` proporciona una limpieza adecuada de los recursos a través del método `cerrar_conexion()`, que cierra de forma segura tanto el cursor como los objetos de conexión. Este método incluye manejo de errores para asegurar que la limpieza proceda incluso si las operaciones de cierre individuales fallan.
-
-<h2>Proceso de Limpieza de Recursos</h2>
-
-```mermaid
-graph TD
-    Inicio[cerrar_conexion] --> CursorExists{cursor exists?}
-    CursorExists -- "Sí" --> CloseCursor[cursor.close]
-    CursorExists -- "No" --> ConnectionExists{connection exists?}
-    CloseCursor --> ConnectionExists
-
-    ConnectionExists -- "Sí" --> CloseConnection[connection.close]
-    ConnectionExists -- "No" --> End[Fin]
-    CloseConnection --> End
-
-    CloseCursor -- "Excepción" --> LogCursorError[Log error]
-    CloseConnection -- "Excepción" --> LogConnectionError[Log error]
-
-    End --> LogSuccess[Log: Conexión cerrada]
-```
-La estrategia de gestión de recursos incluye:
-
-* Recreación automática del cursor después de cada operación.
-
-* Cierre seguro de la conexión con manejo de excepciones.
-
-* Validación de la conexión antes de cada operación.
-
-* Limpieza adecuada en los bloques `finally`.
-
-<h1 id="integracion">9. Integración con la Arquitectura del Sistema  </h1>
+<h1 id="integracion">8. Integración con la Arquitectura del Sistema  </h1>
   
 La clase `DatabaseConnection` actúa como el componente central de infraestructura en la arquitectura del sistema **Capybara Films**, proporcionando conectividad unificada a la base de datos para toda la capa de acceso a datos.  
   
@@ -495,3 +395,4 @@ candy_dao = CandyDAO(db_connection)
 **Escalabilidad**: El diseño permite futuras optimizaciones como pooling de conexiones sin afectar los DAOs existentes.
 
 Esta integración asegura que `DatabaseConnection` sirva como la base sólida sobre la cual se construye toda la funcionalidad de persistencia del sistema de gestión de cine.
+
