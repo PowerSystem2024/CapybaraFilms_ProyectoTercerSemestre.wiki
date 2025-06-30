@@ -88,9 +88,20 @@ A continuación, se listan los pasos del flujo de reserva coordinado desde `main
 ---
 
 <h1 id="capa-de-servicios"> 🧠 Capa de Servicios</h1>
-La Capa de Servicios se encarga de coordinar la lógica de negocio del sistema y gestionar los flujos de interacción entre el usuario y las distintas partes de la aplicación.
 
-Está compuesta por dos servicios principales:
+La capa de servicios `services` proporciona la lógica de negocio central que orquesta las interacciones del usuario, la gestión del flujo de trabajo y la validación para el sistema de reserva de cine **Capybara Films**. Esta capa se sitúa entre el punto de entrada de la aplicación `main.py` y la capa de acceso a datos (`data`), implementando los flujos de trabajo de reserva principales, desde la validación del cliente hasta la finalización de la reserva.
+
+Aquí se implementan las reglas y procesos para:
+
+* **Orquestación de Flujos de Trabajo**: Coordina los pasos lógicos del proceso de reserva de cine.
+
+* **Validación de Entrada**: Asegura que los datos proporcionados por el usuario sean válidos antes de procesarlos.
+
+* **Interacción con la Capa de Datos**: Actúa como intermediario entre la lógica de negocio y las operaciones de persistencia de datos.
+
+* **Manejo de Lógica Específica del Negocio**: Implementa las reglas únicas del negocio **Capybara Films**.
+
+## Componentes de la Capa de Servicios
 
 Servicios | Funcionalidad | Dependencias clave
 -- | -- | --
@@ -98,6 +109,117 @@ Servicios | Funcionalidad | Dependencias clave
 `ServicioValidacion` |Realiza validaciones, controla la integridad de los datos y gestiona clientes | `DatabaseConnection`, `ClienteDAO`, `Cliente`
 
 > 📌 Esta capa **no realiza consultas SQL directas**, sino que se comunica con la base de datos **a través de los objetos DAO (Data Access Objects)** definidos en la capa de acceso a datos.
+
+## Interacciones de la Capa de Servicios
+
+```mermaid
+graph LR
+    subgraph Capa de Entrada
+        A[main.py]
+    end
+
+    subgraph Capa de Servicios
+        subgraph CineServices
+            C1[verificar_y_validar_cliente]
+            C2[elegir_pelicula]
+            C3[seleccionar_sala_y_entradas]
+            C4[seleccionar_butacas]
+            C5[seleccionar_combos]
+            C6[mostrar_matriz_butacas]
+        end
+
+        subgraph ServicioValidacion
+            S1[buscar_o_registrar_cliente]
+            S2[es_nombre_valido]
+            S3[es_numero]
+            S4[es_email_valido]
+            S5[es_dni_valido]
+        end
+    end
+
+    subgraph Capa de Acceso a Datos - DAOs
+        D1[ClienteDAO]
+        D2[PeliculaDAO]
+        D3[SalaDAO]
+        D4[ButacaDAO]
+        D5[ReservaDAO]
+        D6[CandyDAO]
+    end
+
+    A -- "llama a" --> C1
+    C1 -- "usa" --> S1
+    S1 -- "llama a" --> D1[buscar_por_dni, crear_cliente]
+    S1 -- "usa" --> S2
+    S1 -- "usa" --> S3
+    S1 -- "usa" --> S4
+    S1 -- "usa" --> S5
+
+    A -- "llama a" --> C2
+    C2 -- "llama a" --> D2[obtener_todas]
+
+    A -- "llama a" --> C3
+    C3 -- "llama a" --> D3[buscar_por_pelicula]
+
+    A -- "llama a" --> C4
+    C4 -- "llama a" --> D4[butacas_por_sala, actualizar_estado]
+    C4 -- "usa" --> C6
+
+    A -- "llama a" --> C5
+    C5 -- "llama a" --> D6[Candy operations]
+```
+
+## Patrones Clave de Integración
+* **Integración de Validación**: `CineServices` delega la validación de entrada a `ServicioValidacion`, promoviendo la separación de responsabilidades.
+
+* **Coordinación de DAOs**: Los métodos de negocio orquestan múltiples operaciones de DAO para flujos de trabajo complejos (ej., una reserva de butaca puede implicar actualizar el estado de la butaca y crear una entrada en la tabla de reservas).
+
+* **Gestión de Estado**: Los servicios gestionan las transiciones de estado de los objetos de negocio (ej., el cambio de estado de una butaca de "disponible" a "reservada").
+
+* **Interacción con el Usuario**: Los servicios manejan la entrada/salida de la consola y las indicaciones al usuario dentro de la lógica de negocio, haciendo que el flujo sea interactivo.
+
+## Validación y Manejo de Errores
+
+Los servicios de negocio implementan patrones exhaustivos de validación y manejo de errores para garantizar la robustez y la experiencia del usuario.
+
+### Tipos de Validación de Entrada
+
+* **Validación Numérica**: Asegura que las entradas sean números válidos.
+
+  * [`CapybaraFilms/services/ServicioValidacion.py:14-17`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L14-L17)
+
+* **Validación de Nombres**: Verifica la validez de los nombres ingresados por el usuario.
+
+  * [`CapybaraFilms/services/ServicioValidacion.py:19-25`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19-L25)
+
+* **Validación de Correo Electrónico**: Valida el formato de las direcciones de correo electrónico.
+
+  * [`CapybaraFilms/services/cine_services.py:263-269`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L263-L269)
+
+* **Validación de DNI**: Verifica la validez del número de identificación (DNI).
+
+  * [`CapybaraFilms/services/cine_services.py:232-235`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L232-L235)
+
+### Estrategias de Manejo de Errores
+
+* **Bloques `try-catch`:** Utilizados para encapsular operaciones de base de datos y otros puntos de fallo conocidos, permitiendo una recuperación o registro elegante.
+
+* **Bucles de Validación de Entrada:** Implementados para solicitar repetidamente al usuario una entrada válida hasta que se cumplan los criterios, acompañados de mensajes de error amigables.
+
+* **Degradación Elegante:** El sistema está diseñado para manejar situaciones donde los recursos no están disponibles, intentando continuar el proceso o informando al usuario de manera adecuada.
+
+* **Normalización Unicode:** Soporte para caracteres internacionales mediante la normalización Unicode, lo que previene problemas con codificaciones de texto en las entradas del usuario.
+
+## Dependencias de los Servicios
+
+La capa de servicios de negocio mantiene relaciones de dependencia limpias y bien definidas para su funcionamiento.
+
+Tipo de Dependencia | Descripción | Ejemplos
+-- | -- | --
+Entidades de Dominio | Objetos de negocio y tipos que representan conceptos del dominio | `Cliente`, `Pelicula`, `Butaca`, `TipoCandy`
+Objetos de Acceso a Datos (DAOs) | Capa de interacción con la base de datos | `ClienteDAO`, `PeliculaDAO`, `ButacaDAO`, `ReservaDAO`, `CandyDAO`
+Librerías del Sistema | Módulos estándar de Python para funcionalidades básicas | `sys`, `os`, `unicodedata`
+Servicio a Servicio | Dependencias entre las propias clases de servicio | `CineServices` → `ServicioValidacion`
+
 
 ---
 
