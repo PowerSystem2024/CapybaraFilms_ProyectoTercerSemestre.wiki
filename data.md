@@ -1,17 +1,20 @@
-<h1 id=""database">DatabaseConnection - Infraestructura de Conectividad a la Base de Datos</h1>
+<h1 id=""database">DatabaseConnection</h1>
 
 Este documento detalla la infraestructura de conectividad a la base de datos proporcionada por la clase `DatabaseConnection`. Esta clase actúa como el componente central para la integración con PostgreSQL en el sistema **Capybara Films**, manejando la gestión de conexiones, el procesamiento de transacciones, la ejecución de consultas y la recuperación de errores para todas las operaciones de base de datos a lo largo de la aplicación.
 
-1. Configuración de la Conexión  
-2. Arquitectura de la Clase DatabaseConnection    
-3. Gestión del Ciclo de Vida de la Conexión (fusionada)  
-4. Manejo de Transacciones  
-5. Interfaz de Ejecución de Consultas  
-6. **Ejemplos de Uso de DatabaseConnection en los DAOs** ← AQUÍ  
-7. Manejo de Errores y Recuperación  
-8. Gestión de Contexto  
+## 📖 Contenido: 
 
-<h1 id="config"> 1 Configuración de la Conexión</h1>
+* [1. Configuración de la Conexión](#config)
+* [2. Arquitectura de la Clase DatabaseConnection](#arquitectura)    
+* [3. Gestión del Ciclo de Vida de la Conexión (fusionada)](#gestiondelciclo)  
+* [4. Manejo de Transacciones](#manejo)  
+* [5. Interfaz de Ejecución de Consultas](#interfaz)  
+* [6. Ejemplos de Uso de DatabaseConnection en los DAOs](#ejemplos) 
+* [7. Manejo de Errores y Recuperación](#manejodeerrores)  
+* [8. Gestión de recursos](#gestionrecursos)  
+* [9. Integración con la Arquitectura del Sistema](#integracion)
+
+<h1 id="config"> 1. Configuración de la Conexión</h1>
 
 La clase `DatabaseConnection` está configurada para conectarse a una base de datos **PostgreSQL** alojada en **Railway**. Los parámetros de conexión están codificados en el constructor e incluyen el nombre de la base de datos, las credenciales de usuario, el host y la información del puerto.
 
@@ -45,7 +48,7 @@ psycopg2.connect(
 )
 ```
 
-<h1 id="arquitectura">2 Arquitectura de la Clase DatabaseConnection</h1>
+<h1 id="arquitectura">2. Arquitectura de la Clase DatabaseConnection</h1>
 
 La clase `DatabaseConnection` encapsula la lógica de conexión y las operaciones básicas con la base de datos, utilizando la biblioteca `psycopg2` para la interacción con **PostgreSQL**.
 
@@ -94,7 +97,7 @@ classDiagram
 
 `cerrar_conexion(self)`: Cierra de forma segura la conexión y el cursor de la base de datos.
 
-<h1> 3 Gestión del Ciclo de Vida de la Conexión</h1>
+<h1 id="gestiondelciclo">3. Gestión del Ciclo de Vida de la Conexión</h1>
 
 Esta sección abarca el manejo completo de la conexión a la base de datos, desde el establecimiento inicial hasta la limpieza final de recursos, proporcionando una visión integral del ciclo de vida de la conexión en el sistema Capybara Films.
 
@@ -219,7 +222,7 @@ sequenceDiagram
 
 El sistema intenta automáticamente la reconexión cuando detecta una conexión cerrada (`CapybaraFilms/data/DatabaseConnection.py:40-46`), asegurando operaciones de base de datos resilientes a lo largo del ciclo de vida de la aplicación.
 
-<h1 id="manejo"> 4  Manejo de Transacciones</h1>
+<h1 id="manejo">4. Manejo de Transacciones</h1>
 
 La gestión de transacciones se implementa a través del gestor de contexto `manejar_cursor()`, que proporciona funcionalidad de `commit`/`rollback` automático. Esto asegura la consistencia de los datos en todas las operaciones de la base de datos.
 
@@ -274,7 +277,7 @@ graph TD
 
 Este patrón asegura que cada operación de base de datos tenga los límites de transacción y la limpieza de recursos adecuados, independientemente de si la operación tiene éxito o falla.
 
-<h1 id="interfaz"> 5 Interfaz de Ejecución de Consultas</h1>
+<h1 id="interfaz">5. Interfaz de Ejecución de Consultas</h1>
 
 La clase DatabaseConnection proporciona dos métodos principales para las operaciones de base de datos:
 
@@ -304,7 +307,7 @@ def obtener_datos(self, consulta, valores=None)
 
 Ambos métodos utilizan consultas parametrizadas para prevenir la inyección de SQL y aprovechan el gestor de contexto manejar_cursor() para garantizar la seguridad transaccional.
 
-<h1> 6. Ejemplos de Uso de DatabaseConnection en los DAOs</h1>
+<h1 id="ejemplos">6. Ejemplos de Uso de DatabaseConnection en los DAOs</h1>
 
 Aquí tienes ejemplos prácticos de cómo los diferentes DAOs utilizan `DatabaseConnection` en el sistema **Capybara Films**:
 ## Ejemplo 1: Búsqueda de Cliente por DNI 
@@ -409,7 +412,7 @@ candy_dao = CandyDAO(db_connection)
 
 Estos ejemplos demuestran cómo `DatabaseConnection` proporciona una interfaz consistente y segura para todas las operaciones de base de datos en el sistema.
 
-<h1 id="maneja"> 7 Manejo de Errores y Recuperación</h1>
+<h1 id="manejodeerrores">7. Manejo de Errores y Recuperación</h1>
 
 El sistema implementa un manejo de errores integral para las operaciones de base de datos, con manejo específico para diferentes tipos de excepciones de base de datos:
 
@@ -430,7 +433,7 @@ El manejo de errores asegura que:
 * Las excepciones se propagan correctamente al código que las invocó.
 
 
-<h1> Gestión de Recursos</h1>
+<h1 id="gestionrecursos">8. Gestión de Recursos</h1>
 
 La clase `DatabaseConnection` proporciona una limpieza adecuada de los recursos a través del método `cerrar_conexion()`, que cierra de forma segura tanto el cursor como los objetos de conexión. Este método incluye manejo de errores para asegurar que la limpieza proceda incluso si las operaciones de cierre individuales fallan.
 
@@ -462,7 +465,7 @@ La estrategia de gestión de recursos incluye:
 
 * Limpieza adecuada en los bloques `finally`.
 
-<h1> Integración con la Arquitectura del Sistema  </h1>
+<h1 id="integracion">9. Integración con la Arquitectura del Sistema  </h1>
   
 La clase `DatabaseConnection` actúa como el componente central de infraestructura en la arquitectura del sistema **Capybara Films**, proporcionando conectividad unificada a la base de datos para toda la capa de acceso a datos.  
   
