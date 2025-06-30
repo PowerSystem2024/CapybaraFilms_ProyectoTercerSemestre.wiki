@@ -5,7 +5,7 @@
 
 <h2 id="propositodelarchivo">🎯 Propósito del Archivo</h2>
 
-El archivo main.py:
+El archivo `main.py` :
 
 * Inicializa los componentes principales del sistema.
 
@@ -21,7 +21,7 @@ Forma parte de la **Capa de Presentación**, responsable de la interacción dire
 
 ### Estructura del Punto de Entrada
 
-El flujo de main.py sigue un patrón claro de inicialización y ejecución secuencial. Antes de comenzar con el flujo de reserva, se crean todos los componentes necesarios para la operación del sistema.
+El flujo de `main.py` sigue un patrón claro de inicialización y ejecución secuencial. Antes de comenzar con el flujo de reserva, se crean todos los componentes necesarios para la operación del sistema.
 
 
 ```mermaid
@@ -47,16 +47,16 @@ graph TD
 
 La función main() comienza estableciendo la conexión a la base de datos y creando instancias de los DAOs y servicios necesarios:
 
-Componente | Propósito | Línea | Capa
+Componente | Propósito | Capa
 -- | -- | -- | --
-`DatabaseConnection` | Conexión a la base de datos PostgreSQL | 20| Persistencia
-`ClienteDAO` | Acceso a datos de clientes | 21 | Acceso a Datos (DAO)
-`PeliculaDAO` | Acceso a datos de películas | 22 | Acceso a Datos (DAO)
-`SalaDAO` | Acceso a datos de salas | 23 | Acceso a Datos (DAO)
-`ButacaDAO` | Acceso a datos de butacas | 24 | Acceso a Datos (DAO)
-`ReservaDAO` | Acceso a datos de reservas | 25 | Acceso a Datos (DAO)
-`CandyDAO` | Acceso a datos de combos/golosinas | 26 | Acceso a Datos (DAO)
-`CineServices` | Orquestador del proceso de reserva | 29 | Servicios
+`DatabaseConnection` | Conexión a la base de datos PostgreSQL | Persistencia
+`ClienteDAO` | Acceso a datos de clientes | Acceso a Datos (DAO)
+`PeliculaDAO` | Acceso a datos de películas | Acceso a Datos (DAO)
+`SalaDAO` | Acceso a datos de salas | Acceso a Datos (DAO)
+`ButacaDAO` | Acceso a datos de butacas  | Acceso a Datos (DAO)
+`ReservaDAO` | Acceso a datos de reservas | Acceso a Datos (DAO)
+`CandyDAO` | Acceso a datos de combos/golosinas | Acceso a Datos (DAO)
+`CineServices` | Orquestador del proceso de reserva | Servicios
 
 
 <h1 id="pasosdelflujodelaarplicacion">🔄 Pasos del Flujo de la Aplicacion</h3>
@@ -143,7 +143,7 @@ if __name__ == "__main__":
     main()
 ```
 
-* Permite importar main.py en otros módulos sin ejecutar el flujo automáticamente.
+* Permite importar `main.py` en otros módulos sin ejecutar el flujo automáticamente.
 
 * Es ideal para pruebas o entornos donde se desee modularizar.
 
@@ -156,9 +156,3 @@ if __name__ == "__main__":
 * La validación de entradas se realiza a través del servicio `ServicioValidacion`, aunque no se instancia directamente en este archivo.
 
 * Está diseñado de forma modular, por lo que es fácilmente testeable y mantenible.
-
-<h1>✅ Conclusión</h1>
-
-`main.py` es esencial para el sistema, actuando como controlador principaldel flujo de reserva. Está correctamente separado de las capas de lógica de negocio y acceso a datos, lo que facilita su comprensión y mantenimiento.
-
-Gracias a su diseño, cualquier desarrollador puede entender cómo se inicia y ejecuta el sistema simplemente analizando este archivo. Además, su estructura clara permite futuras ampliaciones sin comprometer la estabilidad del sistema.
