@@ -11,7 +11,7 @@
   * 📁 domain/entities/
   * 📁 daos/ 
   * [📁 services/](./services/)
-  * [📁 main.py](./main.py)
+  * [📁 main.py](./main)
 ### 👷 Guía para Desarrolladores
   * ⚙️ Cómo Instalar y Ejecutar el Proyecto
   * 🛠️ Cómo contribuir
