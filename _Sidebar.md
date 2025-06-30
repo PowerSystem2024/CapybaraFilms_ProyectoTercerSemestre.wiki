@@ -4,9 +4,8 @@
 * [📘 Guía General del Sistema](./Guía-General-del-Sistema)
 ### 🖥️ Referencia Técnica
   * [🏗️ Arquitectura del Sistema](./Arquitectura-del-Sistema)
-  * 📁 Estructura del Proyecto
   * [📄 main.py](./main)
-#### 📁data/
+* #### 📁data/
   * [📄 DatabaseConnection](./data/)
   * [📁 daos/](./daos)
   * [📁 domain/entities/](./domain)
