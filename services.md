@@ -1,61 +1,220 @@
-## 📊 Diagrama de Capa de Servicios
+# Introducción
 
-El siguiente diagrama presenta una visión general de los métodos que componen los servicios principales de esta capa.
-Esto permite identificar rápidamente qué responsabilidades gestiona cada clase y cómo se distribuyen las operaciones dentro de la lógica de negocio.
+El subsistema `CineServices` proporciona la capa de lógica de negocio central para el sistema. Se encarga específicamente de las interacciones con el usuario, la orquestación del flujo de trabajo de reserva y la aplicación de las reglas de negocio. Este documento cubre la clase `CineServices` y su papel en la gestión de la experiencia completa de reserva de cine, desde la verificación del cliente hasta la reserva final.
+
+
+
+
+<h1> 1. Propósito y Alcance</h1>
+
+La clase `CineServices` es el orquestador principal de las operaciones del cine. Sus responsabilidades clave incluyen:
+
+* **Orquestación del Flujo de Reserva**: Coordina todos los pasos del proceso de reserva, desde la selección de la película hasta la finalización.
+
+* **Gestión de Interacciones con el Usuario**: Maneja las entradas y salidas en la consola, guiando al usuario a través del proceso.
+
+* **Aplicación de Reglas de Negocio**: Asegura que todas las operaciones cumplan con las reglas definidas del negocio (ej., butacas disponibles, validación de datos).
+
+* **Coordinación de Componentes**: Interactúa con los servicios de validación y los objetos de acceso a datos (DAOs) para ejecutar las operaciones.
+
+<h1> 2. Visión General de la Arquitectura de Servicios</h1>
+
+La clase `CineServices` sirve como el orquestador principal para las operaciones del cine, coordinando entre los componentes de la interfaz de usuario, los servicios de validación y los objetos de acceso a datos.
 
 ```mermaid
-
-graph LR
+graph TD
     subgraph Capa de Servicios
-        CineServices_component[CineServices]
-        ServicioValidacion_component[ServicioValidacion]
+        CS[CineServices]
+        SV[ServicioValidacion]
     end
 
-    subgraph Métodos de CineServices
-        verificar_y_validar_cliente 
-        elegir_pelicula
-        seleccionar_sala_y_entradas
-        seleccionar_butacas
-        seleccionar_combos
-        limpiar_pantalla
+    subgraph Capa de Acceso a Datos
+        ClienteDAO[ClienteDAO]
+        PeliculaDAO[PeliculaDAO]
+        SalaDAO[SalaDAO]
+        ButacaDAO[ButacaDAO]
+        CandyDAO[CandyDAO]
     end
 
-    subgraph Métodos de ServicioValidacion
-        es_numero
-        es_solo_digitos
-        es_nombre_valido
-        buscar_o_registrar_cliente
+    subgraph Entidades de Dominio
+        Cliente[Cliente]
+        Pelicula[Pelicula]
+        Sala[Sala]
+        Butaca[Butaca]
+        Ubicacion[Ubicacion]
+        TipoCandy[TipoCandy]
+        TipoButaca[TipoButaca]
     end
 
-    CineServices_component --> verificar_y_validar_cliente
-    CineServices_component --> elegir_pelicula
-    CineServices_component --> seleccionar_sala_y_entradas
-    CineServices_component --> seleccionar_butacas
-    CineServices_component --> mostrar_matriz_butacas
-    CineServices_component --> seleccionar_combos
-    CineServices_component --> solicitar_cantidad_entradas
-    CineServices_component --> butaca_esta_disponible
-    CineServices_component --> get_butaca
-    CineServices_component --> _solicitar_ubicacion
-    CineServices_component --> obtener_precio_por_categoria
-    CineServices_component --> limpiar_pantalla
+    CS --> SV
+    CS --> ClienteDAO
+    CS --> PeliculaDAO
+    CS --> SalaDAO
+    CS --> ButacaDAO
+    CS --> CandyDAO
 
-    ServicioValidacion_component --> es_numero
-    ServicioValidacion_component --> es_solo_digitos
-    ServicioValidacion_component --> es_nombre_valido
-    ServicioValidacion_component --> buscar_o_registrar_cliente
+    ClienteDAO --> Cliente
+    PeliculaDAO --> Pelicula
+    SalaDAO --> Sala
+    ButacaDAO --> Butaca
+    ButacaDAO --> Ubicacion
+    ButacaDAO --> TipoButaca
+    CandyDAO --> TipoCandy
+```
+## Arquitectura de Integración de `CineServices`
 
+La clase `CineServices` se inicializa con la capacidad de entrada/salida de la consola y coordina todas las operaciones de reserva a través de la delegación de métodos a DAOs especializados, al tiempo que aplica reglas de negocio y patrones de interacción con el usuario.
 
+<h1> 3. Gestión del Flujo de Trabajo Principal</h1>
+
+## Proceso de Verificación del Cliente
+El flujo de trabajo de verificación del cliente maneja tanto el inicio de sesión de clientes existentes como el registro de nuevos clientes a través de un proceso integrado.
+
+```mermaid
+sequenceDiagram
+    participant User as Usuario
+    participant CS as CineServices
+    participant SV as ServicioValidacion
+    participant CD as ClienteDAO
+
+    User->>CS: verificar_y_validar_cliente()
+    CS->>User: Solicitar entrada de DNI
+    User->>CS: Proporcionar DNI
+    CS->>SV: Validar formato DNI
+    SV-->>CS: Resultado validación
+
+    alt Cliente existe
+        CS->>CD: buscar_por_dni(dni)
+        CD-->>CS: Retornar objeto Cliente
+        CS->>User: Dar la bienvenida al cliente existente
+    else Cliente no encontrado
+        CS->>User: Ofrecer registro
+        User->>CS: Aceptar registro
+        CS->>User: Solicitar nombre
+        User->>CS: Proporcionar nombre
+        CS->>SV: es_nombre_valido(nombre)
+        SV-->>CS: Resultado validación
+        CS->>User: Solicitar apellido
+        User->>CS: Proporcionar apellido
+        CS->>SV: es_nombre_valido(apellido)
+        SV-->>CS: Resultado validación
+        CS->>User: Solicitar email
+        User->>CS: Proporcionar email
+        CS->>SV: Validación básica de email
+        SV-->>CS: Resultado validación
+        CS->>CD: crear_cliente(cliente)
+        CD-->>CS: Cliente creado
+        CS->>User: Registro exitoso
+    end
 ```
 
-(Usar estas tablas en /Services)
+### Secuencia de Verificación del Cliente:
+El método verificar_y_validar_cliente() implementa un proceso integral de incorporación de clientes con validación de DNI, búsqueda de clientes existentes y un registro guiado de nuevos clientes que incluye la validación de nombre, apellido y correo electrónico.
 
-### 📋 Métodos por servicio
+## Selección de Película y Sala
+El proceso de selección de película se integra con la disponibilidad de salas y la gestión de capacidad para asegurar opciones de reserva viables.
 
-A continuación, se detallan los métodos principales implementados en cada uno de los servicios de esta capa. Esta descripción permite comprender rápidamente las responsabilidades internas de cada componente.
+Método | Propósito | Validaciones Clave
+-- | -- | --
+elegir_pelicula() | Muestra las películas disponibles y maneja la selección. | Validación de rango, manejo de errores.
+seleccionar_sala_y_entradas() | Asocia salas con películas y valida la capacidad. | Disponibilidad de butacas, límites de cantidad.
+solicitar_cantidad_entradas() | Obtiene la cantidad de entradas deseada del usuario. | Validación numérica, números positivos.
 
+##  Selección y Visualización de Butacas
+El subsistema de selección de butacas proporciona una representación visual de la disposición de la sala y una reserva interactiva de butacas.
 
-#### Métodos de `CineServices`
+```mermaid
+graph TD
+    subgraph Datos de Dependencia
+        BDAO[ButacaDAO]
+        Sala[Sala]
+        Butaca[Butaca]
+        Ubicacion[Ubicacion]
+        TipoButaca[TipoButaca]
+    end
+
+    subgraph Métodos de Apoyo
+        MMB[mostrar_matriz_butacas]
+        SUB[_solicitar_ubicacion]
+        BDP[butaca_esta_disponible]
+        GB[get_butaca]
+        OPPC[obtener_precio_por_categoria]
+    end
+
+    subgraph Proceso de Selección de Butacas
+        SSB[seleccionar_butacas]
+    end
+
+    SSB --> MMB
+    SSB --> SUB
+    SSB --> BDP
+    SSB --> GB
+    SSB --> OPPC
+
+    MMB -- "requiere" --> BDAO
+    MMB -- "requiere" --> Sala
+    MMB -- "requiere" --> Butaca
+    MMB -- "requiere" --> Ubicacion
+    MMB -- "requiere" --> TipoButaca
+
+    SUB -- "usa" --> MMB
+    BDP -- "usa" --> Butaca
+    GB -- "usa" --> Butaca
+    OPPC -- "usa" --> TipoButaca
+```
+### Dependencias del Método de Selección de Butacas:
+El flujo de trabajo de selección de butacas combina la visualización de la matriz con la selección interactiva de posiciones, la verificación de disponibilidad y las actualizaciones del estado de la base de datos para las butacas reservadas.
+
+### Visualización de la Matriz de Butacas:
+El método mostrar_matriz_butacas() crea una representación en cuadrícula de 12x12 de la disposición de los asientos de la sala. (Tu diagrama "Seat Matrix Rendering Flow" no tenía contenido, por lo que asumo que se refiere a este método y su descripción. Si tienes un diagrama específico para el "rendering flow", por favor, proporciónalo.)
+
+## Sistema de Selección de Combos
+El sistema de selección de combos proporciona un menú interactivo para la compra de productos de confitería utilizando definiciones de productos basadas en enumeraciones.
+
+```mermaid
+graph TD
+    subgraph Flujo de Selección de Combos
+        SC[seleccionar_combos]
+    end
+
+    SC --> TDC[TipoCandy enum]
+    SC --> CD[CandyDAO]
+    SC --> DM[Mostrar menú]
+    DM --> UI[Entrada de usuario]
+    UI --> VI[Validar entrada]
+    VI --> AS[Añadir selección]
+    AS --> RL{Repetir bucle?}
+    RL -- "Sí" --> DM
+    RL -- "No" --> Fin[Fin]
+```
+
+### Arquitectura de Selección de Combos:
+El método seleccionar_combos() itera a través de los valores del enumerado TipoCandy para mostrar las opciones disponibles con sus precios, manejando selecciones múltiples y la validación de entrada.
+
+<h1> Integración de Datos </h1>
+
+##  Coordinación de DAOs
+La clase CineServices se integra con múltiples objetos de acceso a datos (DAOs) para realizar operaciones de negocio complejas.
+
+DAO | Métodos que lo Utilizan en CineServices | Propósito
+-- | -- | --
+ClienteDAO | verificar_y_validar_cliente() | Búsqueda y creación de clientes.
+PeliculaDAO | elegir_pelicula() | Acceso al catálogo de películas.
+SalaDAO | seleccionar_sala_y_entradas() | Asociaciones sala-película.
+ButacaDAO | mostrar_matriz_butacas(), seleccionar_butacas() | Gestión de butacas y actualizaciones de estado.
+CandyDAO | seleccionar_combos() | Inventario de productos de confitería.
+
+## Gestión del Estado de las Entidades
+La capa de servicio gestiona los cambios de estado de las entidades, particularmente para las reservas de butacas:
+
+```python
+# Patrón de actualización del estado de la butaca desde seleccionar_butacas()
+butaca_seleccionada.set_estado(False)
+butaca_dao.actualizar_estado(butaca_seleccionada.id_butaca, False)
+```
+Este patrón asegura que tanto el estado del objeto en memoria como la persistencia en la base de datos permanezcan sincronizados durante el proceso de reserva.
+
+## Métodos de `CineServices`
 
 | Método                           | Descripción                                                                 |
 |----------------------------------|-----------------------------------------------------------------------------|
@@ -71,6 +230,8 @@ A continuación, se detallan los métodos principales implementados en cada uno 
 | `_solicitar_ubicacion()`         | Solicita una fila y columna para ubicar la butaca.                         |
 | `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
 | `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
+
+
 
 #### Métodos de `ServicioValidacion`
 
