@@ -1,8 +1,20 @@
-Cine_Services
+<h1 id="inicio">Indotroduccion</h1>
+La **Capa de Servicios** (`services`) es un componente fundamental del sistema **Capybara Films**, responsable de encapsular la lógica de negocio central y orquestar los flujos de trabajo clave de la aplicación. Actúa como un intermediario vital entre la interfaz de usuario y la capa de acceso a datos, asegurando que las operaciones se realicen de manera consistente y validada.
 
-ServicioValidacion
+Dentro de esta capa, se distinguen dos clases principales que colaboran para ofrecer una funcionalidad robusta:
 
-<h1 align="center"> CineServices </h1>
+* **CineServices**: Orquesta el proceso completo de reserva de cine, gestionando las interacciones con el usuario y aplicando las reglas de negocio principales.
+
+* **ServicioValidacion**: Se encarga de la validación exhaustiva de los datos de entrada del usuario y la gestión del ciclo de vida de los clientes (búsqueda y registro).
+
+A continuación, se detalla la arquitectura, funcionalidades y responsabilidades de cada uno de estos servicios.
+
+## 📖 Contenido: 
+* [CineServices](#cineservices)
+* [ServicioValidacion](#serviciovalidacion)
+
+
+<h1 align="center" id="cineservices"> CineServices </h1>
 
 El subsistema `CineServices` proporciona la capa de lógica de negocio central para el sistema. Se encarga específicamente de las interacciones con el usuario, la orquestación del flujo de trabajo de reserva y la aplicación de las reglas de negocio. Este documento cubre la clase `CineServices` y su papel en la gestión de la experiencia completa de reserva de cine, desde la verificación del cliente hasta la reserva final.
 
@@ -245,7 +257,7 @@ Este patrón asegura que tanto el estado del objeto en memoria como la persisten
 
 ---
 
-<h1 align="center">ServicioValidacion</h1>
+<h1 align="center" id="serviciovalidacion">ServicioValidacion</h1>
 
 Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación CapybaraFilms. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
 
