@@ -1,9 +1,10 @@
-# Introducción
+Cine_Services
+
+ServicioValidacion
+
+<h1 align="center"> CineServices </h1>
 
 El subsistema `CineServices` proporciona la capa de lógica de negocio central para el sistema. Se encarga específicamente de las interacciones con el usuario, la orquestación del flujo de trabajo de reserva y la aplicación de las reglas de negocio. Este documento cubre la clase `CineServices` y su papel en la gestión de la experiencia completa de reserva de cine, desde la verificación del cliente hasta la reserva final.
-
-
-
 
 <h1> 1. Propósito y Alcance</h1>
 
@@ -243,3 +244,13 @@ Este patrón asegura que tanto el estado del objeto en memoria como la persisten
 | [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
 
 ---
+
+<h1 align="center">ServicioValidacion</h1>
+
+Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación CapybaraFilms. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
+
+<h1> 1. Arquitectura Central de Validación</h1>
+
+La clase `ServicioValidacion` sirve como el servicio de validación principal, integrando la búsqueda de clientes, el registro y la validación de entradas en una interfaz de servicio unificada.
+
+## 
