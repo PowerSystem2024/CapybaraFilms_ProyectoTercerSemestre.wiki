@@ -213,8 +213,8 @@ graph TD
 
 <h2 id="entidades-principales"> 🔑 Entidades Principales</h2>
 
-### 💠 Cliente
-La entidad Cliente representa a los usuarios del sistema. Incluye validaciones integradas para garantizar la integridad de los datos.
+### 💠 **Cliente**
+ La entidad Cliente representa a los usuarios del sistema. Incluye validaciones integradas para garantizar la integridad de los datos.
 
 **Validaciones clave**:
 
@@ -224,8 +224,8 @@ La entidad Cliente representa a los usuarios del sistema. Incluye validaciones i
 
 * Validación básica de email – [`Cliente.py:47-50`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Cliente.py#L47-L50)
 
-### 💠 Reserva
-Reserva actúa como agregado raíz, coordinando todos los componentes de una transacción de reserva de cine.
+### 💠 **Reserva**
+ Reserva actúa como agregado raíz, coordinando todos los componentes de una transacción de reserva de cine.
 
 **Funcionalidades destacadas**:
 
@@ -233,7 +233,7 @@ Reserva actúa como agregado raíz, coordinando todos los componentes de una tra
 
 * Generación de resumen detallado – [`Reserva.py:57-103`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Reserva.py#L57-L103)
 
-### 💠 Butaca
+### 💠 **Butaca**
 Butaca representa los asientos del cine y gestiona su disponibilidad y ubicación.
 
 **Gestión de estado**:
@@ -242,18 +242,19 @@ Butaca representa los asientos del cine y gestiona su disponibilidad y ubicació
 
 * Ubicación en sala – [`Butaca.py:30-34`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/domain/entities/Butaca.py#L30-L34)
 
-### 💠 Pelicula
-Gestiona la información de cada película disponible, incluyendo su título, duración, formato y descripción.
+### 💠 **Pelicula**
+ Gestiona la información de cada película disponible, incluyendo su título, duración, formato y descripción.
 
-### 💠 Sala
-Representa cada una de las salas físicas del cine. Incluye identificadores y asociaciones con películas.
+### 💠 **Sala**
+ Representa cada una de las salas físicas del cine. Incluye identificadores y asociaciones con películas.
 
-### 💠 Candy
-Modela los productos de confitería disponibles en el cine (combos).
+### 💠 **Candy**
+ Modela los productos de confitería disponibles en el cine (combos).
 
 <h2 id="tipos-de-dominio"> 🧩 Tipos de Dominio</h2>
-### 💠 TipoButaca
-Enumeración que define las categorías de asientos con precios preestablecidos.
+
+### 💠 **TipoButaca**
+ Enumeración que define las categorías de asientos con precios preestablecidos.
 
 **Categorías disponibles**:
 
@@ -261,14 +262,14 @@ Enumeración que define las categorías de asientos con precios preestablecidos.
 
 * **PREMIUM**: $6500 (asiento mejorado)
 
-### 💠 TipoCandy
-Enumeración que describe los tipos de combos de confitería, sus componentes y precios.
+### 💠 **TipoCandy**
+ Enumeración que describe los tipos de combos de confitería, sus componentes y precios.
 
-### 💠 FormatoPelicula
-Define los formatos en los que se puede proyectar una película (2D, 3D, etc.) junto con su costo adicional.
+### 💠 **FormatoPelicula**
+ Define los formatos en los que se puede proyectar una película (2D, 3D, etc.) junto con su costo adicional.
 
-### 💠 Ubicacion
-Tipo de valor que representa la posición espacial de una butaca (fila y columna).
+### 💠 **Ubicacion**
+ Tipo de valor que representa la posición espacial de una butaca (fila y columna).
 
 ## 🔗 Integración con otras capas
 La **Capa de Dominio** interactúa con el resto del sistema de la siguiente forma:
