@@ -253,4 +253,161 @@ Esta clase proporciona funcionalidades de validación de entrada, registro de cl
 
 La clase `ServicioValidacion` sirve como el servicio de validación principal, integrando la búsqueda de clientes, el registro y la validación de entradas en una interfaz de servicio unificada.
 
-## 
+## Resumen de la Integración del Servicio
+
+```mermaid
+graph TD
+    subgraph Capa de Aplicación
+        A[main.py]
+    end
+
+    subgraph Capa de Servicios
+        B[ServicioValidacion]
+        C[CineServices]
+    end
+
+    subgraph Capa de Acceso a Datos
+        D[ClienteDAO]
+    end
+
+    subgraph Capa de Dominio
+        E[Cliente Entity]
+    end
+
+    subgraph Infraestructura
+        F[DatabaseConnection]
+    end
+
+    A --> C
+    C --> B
+    B --> D
+    D --> F
+    D --> E
+ 
+```
+
+<h1>2. Flujo de Trabajo de Validación y Registro de Clientes</h1>
+
+La responsabilidad principal de `ServicioValidacion` es gestionar el flujo de trabajo de validación del cliente a través del método `buscar_o_registrar_cliente`, el cual maneja tanto la búsqueda de clientes existentes como el registro de nuevos clientes.
+
+## Proceso de Validación del Cliente
+
+```mermaid
+graph TD
+    BOC[buscar_o_registrar_cliente(dni)] --> BPD[cliente_dao.buscar_por_dni(dni)]
+    BPD --> ClienteExists{¿Cliente existe?}
+
+    ClienteExists -- "Sí" --> REC[Retornar Cliente existente]
+    ClienteExists -- "No" --> PR[Solicitar registro al usuario]
+
+    PR --> UserWantsToRegister{¿Usuario desea registrarse?}
+    UserWantsToRegister -- "No" --> RN[Retornar None]
+    UserWantsToRegister -- "Sí" --> VNI[Validar entrada de nombre]
+
+    VNI --> IsNombreValido{¿es_nombre_valido(nombre)?}
+    IsNombreValido -- "No" --> VNI
+    IsNombreValido -- "Sí" --> VAI[Validar entrada de apellido]
+
+    VAI --> IsApellidoValido{¿es_nombre_valido(apellido)?}
+    IsApellidoValido -- "No" --> VAI
+    IsApellidoValido -- "Sí" --> VEI[Validar entrada de email]
+
+    VEI --> IsEmailValid{¿Email contiene @ y termina .com?}
+    IsEmailValid -- "No" --> VEI
+    IsEmailValid -- "Sí" --> CCE[Crear entidad Cliente]
+
+    CCE --> CDCliente[cliente_dao.crear_cliente()]
+    CDCliente --> CDbuscar[cliente_dao.buscar_por_dni()]
+    CDbuscar --> RNC[Retornar nuevo Cliente]
+
+```
+
+<h1> 3. Métodos de Validación de Entrada</h1>
+El servicio proporciona varios métodos de validación estática para garantizar la integridad de los datos en diferentes tipos de entrada.
+
+Método | Propósito | Lógica de Validación
+-- | -- | --
+es_solo_digitos(cadena) | Validación numérica | Utiliza str.isdigit() para verificar que la entrada contiene solo dígitos.
+es_numero(cadena) | Validación numérica alternativa | Equivalente a es_solo_digitos().
+es_nombre_valido(cadena) | Validación de nombre/texto | Normalización Unicode + validación de caracteres alfabéticos.
+
+## Proceso de Validación de Nombres (`es_nombre_valido`)
+
+diagrama
+
+El método `es_nombre_valido` implementa la normalización Unicode para manejar correctamente caracteres especiales y acentos, asegurando una validación consistente a través de diferentes codificaciones de caracteres.
+
+<h1>4. Dependencias e Integración del Servicio</h1>
+La clase `ServicioValidacion` se integra con múltiples componentes del sistema para proporcionar servicios de validación completos.
+
+## Arquitectura de Dependencias
+
+```mermaid
+graph TD
+    subgraph Core Workflow
+        BOC[buscar_o_registrar_cliente]
+    end
+
+    subgraph Validation Methods
+        ESN[es_nombre_valido]
+        ESD[es_solo_digitos]
+        ESNUm[es_numero]
+    end
+
+    subgraph ServicioValidacion
+        SV[ServicioValidacion]
+    end
+
+    subgraph External Libraries
+        Uni[unicodedata]
+    end
+
+    subgraph ServicioValidacion Dependencies
+        DC[DatabaseConnection]
+        CDAO[ClienteDAO]
+        C[Cliente]
+    end
+
+    SV --> BOC
+    SV --> ESN
+    SV --> ESD
+    SV --> ESNUm
+
+    ESN --> Uni[Unicode normalization]
+    BOC --> DC
+    BOC --> CDAO
+    CDAO --> C
+```
+
+<h1>5. Inicialización y Manejo de Errores</h1>
+
+El constructor del servicio inicializa la conectividad con la base de datos y maneja las fallas de inicialización de manera elegante:
+
+* Crea una instancia de `DatabaseConnection` para el acceso a la base de datos.
+* Inicializa `ClienteDAO` para las operaciones de datos del cliente.
+* Implementa manejo de errores (`try-catch`) para fallas de inicialización.
+* Proporciona mensajes de error descriptivos para la resolución de problemas de conectividad.
+
+<h1>6. Reglas de Negocio de Validación</h1>
+
+El servicio implementa reglas de validación de negocio específicas para el sistema de reserva de cine:
+
+## 6.1. Reglas de Validación de Correo Electrónico
+
+* Debe contener exactamente un símbolo `@`.
+* Debe terminar con la extensión `.com`.
+* Validación de formato básico sin patrones de expresiones regulares complejos.
+
+## 6.2. Reglas de Validación de Nombres
+
+* Soporta caracteres Unicode y acentos a través de la normalización.
+* Permite espacios dentro de los nombres (eliminados durante la verificación de validación).
+* Requiere solo caracteres alfabéticos después de la eliminación de espacios.
+* Maneja correctamente conjuntos de caracteres internacionales.
+
+## 6.3. Reglas de Registro de Clientes
+
+* La unicidad del DNI se aplica mediante la búsqueda en la base de datos.
+* Todos los campos del cliente (`nombre`, `apellido`, `email`) deben pasar la validación.
+* El registro requiere el consentimiento explícito del usuario.
+* Un registro fallido impide la continuación del proceso de reserva.
