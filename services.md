@@ -15,9 +15,7 @@ A continuación, se detalla la arquitectura, funcionalidades y responsabilidades
 * [ServicioValidacion](#serviciovalidacion)
 
 
-<h1 align="center" id="cineservices"> CineServices </h1>
-
-El subsistema `CineServices` proporciona la capa de lógica de negocio central para el sistema. Se encarga específicamente de las interacciones con el usuario, la orquestación del flujo de trabajo de reserva y la aplicación de las reglas de negocio. Este documento cubre la clase `CineServices` y su papel en la gestión de la experiencia completa de reserva de cine, desde la verificación del cliente hasta la reserva final.
+<h1 align="center" id="cineservices">📄 CineServices.py </h1>
 
 <h1> 1. Propósito y Alcance</h1>
 
@@ -245,20 +243,9 @@ Este patrón asegura que tanto el estado del objeto en memoria como la persisten
 | `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
 | `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
 
-
-
-#### Métodos de `ServicioValidacion`
-
-| Método                         | Tipo      | Descripción                                                                 |
-|--------------------------------|-----------|-----------------------------------------------------------------------------|
-| [`buscar_o_registrar_cliente()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19) | Instancia | Interactúa con la base de datos para registrar o buscar un cliente por DNI.|
-| [`es_solo_digitos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L87)            | Estático  | Similar a `es_numero()`. Verifica si una cadena contiene solo dígitos.     |
-| [`es_numero()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L92)                  | Estático  | Verifica si el dato ingresado es un número. Equivale a `isdigit()`.        |
-| [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
-
 ---
 
-<h1 align="center" id="serviciovalidacion">ServicioValidacion</h1>
+<h1 align="center" id="serviciovalidacion">📄 ServicioValidacion.py</h1>
 
 Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación CapybaraFilms. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
 
@@ -298,6 +285,17 @@ graph TD
     D --> E
  
 ```
+
+
+#### Métodos de `ServicioValidacion`
+
+| Método                         | Tipo      | Descripción                                                                 |
+|--------------------------------|-----------|-----------------------------------------------------------------------------|
+| [`buscar_o_registrar_cliente()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19) | Instancia | Interactúa con la base de datos para registrar o buscar un cliente por DNI.|
+| [`es_solo_digitos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L87)            | Estático  | Similar a `es_numero()`. Verifica si una cadena contiene solo dígitos.     |
+| [`es_numero()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L92)                  | Estático  | Verifica si el dato ingresado es un número. Equivale a `isdigit()`.        |
+| [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
+
 
 <h1>2. Flujo de Trabajo de Validación y Registro de Clientes</h1>
 
@@ -424,3 +422,4 @@ El servicio implementa reglas de validación de negocio específicas para el sis
 * Todos los campos del cliente (`nombre`, `apellido`, `email`) deben pasar la validación.
 * El registro requiere el consentimiento explícito del usuario.
 * Un registro fallido impide la continuación del proceso de reserva.
+
