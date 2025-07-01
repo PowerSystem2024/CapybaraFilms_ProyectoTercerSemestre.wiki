@@ -112,61 +112,7 @@ Servicios | Funcionalidad | Dependencias clave
 
 ## Interacciones de la Capa de Servicios
 
-```mermaid
-graph LR
-    subgraph Capa de Entrada
-        A[main.py]
-    end
-
-    subgraph Capa de Servicios
-        subgraph CineServices
-            C1[verificar_y_validar_cliente]
-            C2[elegir_pelicula]
-            C3[seleccionar_sala_y_entradas]
-            C4[seleccionar_butacas]
-            C5[seleccionar_combos]
-            C6[mostrar_matriz_butacas]
-        end
-
-        subgraph ServicioValidacion
-            S1[buscar_o_registrar_cliente]
-            S2[es_nombre_valido]
-            S3[es_numero]
-            S4[es_email_valido]
-            S5[es_dni_valido]
-        end
-    end
-
-    subgraph Capa de Acceso a Datos - DAOs
-        D1[ClienteDAO]
-        D2[PeliculaDAO]
-        D3[SalaDAO]
-        D4[ButacaDAO]
-        D5[ReservaDAO]
-        D6[CandyDAO]
-    end
-
-    A -- "llama a" --> C1
-    C1 -- "usa" --> S1
-    S1 -- "llama a" --> D1[buscar_por_dni, crear_cliente]
-    S1 -- "usa" --> S2
-    S1 -- "usa" --> S3
-    S1 -- "usa" --> S4
-    S1 -- "usa" --> S5
-
-    A -- "llama a" --> C2
-    C2 -- "llama a" --> D2[obtener_todas]
-
-    A -- "llama a" --> C3
-    C3 -- "llama a" --> D3[buscar_por_pelicula]
-
-    A -- "llama a" --> C4
-    C4 -- "llama a" --> D4[butacas_por_sala, actualizar_estado]
-    C4 -- "usa" --> C6
-
-    A -- "llama a" --> C5
-    C5 -- "llama a" --> D6[Candy operations]
-```
+![image](https://github.com/user-attachments/assets/0b38347a-787c-4842-8c32-185b9b4385f7)
 
 ## Patrones Clave de Integración
 * **Integración de Validación**: `CineServices` delega la validación de entrada a `ServicioValidacion`, promoviendo la separación de responsabilidades.
