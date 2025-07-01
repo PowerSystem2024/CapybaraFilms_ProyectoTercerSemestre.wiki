@@ -1,4 +1,4 @@
-<h1 id="inicio">Indotroduccion</h1>
+<h1 id="inicio">Introducción</h1>
 
 La **Capa de Servicios** (`services`) es un componente fundamental del sistema **Capybara Films**, responsable de encapsular la lógica de negocio central y orquestar los flujos de trabajo clave de la aplicación. Actúa como un intermediario vital entre la interfaz de usuario y la capa de acceso a datos, asegurando que las operaciones se realicen de manera consistente y validada.
 
