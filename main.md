@@ -49,7 +49,7 @@ graph TD
 La función main() comienza estableciendo la conexión a la base de datos y creando instancias de los DAOs y servicios necesarios:
 
 Componente | Propósito | Capa
--- | -- | -- | --
+-- | -- | -- | 
 `DatabaseConnection` | Conexión a la base de datos PostgreSQL | Persistencia
 `ClienteDAO` | Acceso a datos de clientes | Acceso a Datos (DAO)
 `PeliculaDAO` | Acceso a datos de películas | Acceso a Datos (DAO)
