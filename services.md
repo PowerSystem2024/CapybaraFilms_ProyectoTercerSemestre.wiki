@@ -24,16 +24,16 @@ A continuación, se detalla la arquitectura, funcionalidades y responsabilidades
 La clase `CineServices` es el orquestador principal de las operaciones del cine. Sus responsabilidades clave incluyen:
 
 * **Orquestación del Flujo de Reserva**: Coordina todos los pasos del proceso de reserva, desde la selección de la película hasta la finalización.
-
 * **Gestión de Interacciones con el Usuario**: Maneja las entradas y salidas en la consola, guiando al usuario a través del proceso.
-
 * **Aplicación de Reglas de Negocio**: Asegura que todas las operaciones cumplan con las reglas definidas del negocio (ej., butacas disponibles, validación de datos).
-
 * **Coordinación de Componentes**: Interactúa con los servicios de validación y los objetos de acceso a datos (DAOs) para ejecutar las operaciones.
 
-<h1> 2. Visión General de la Arquitectura de Servicios</h1>
+<h1> 2. Arquitectura de Integración de CineServices</h1>
 
-La clase `CineServices` sirve como el orquestador principal para las operaciones del cine, coordinando entre los componentes de la interfaz de usuario, los servicios de validación y los objetos de acceso a datos.
+`CineServices` actúa como el orquestador principal del sistema de reservas de cine, coordinando la interacción entre el usuario y todas las capas del sistema. Esta clase centraliza la lógica de negocio del proceso de reserva, delegando operaciones específicas de datos a los DAOs correspondientes y aplicando validaciones a través de `ServicioValidacion`.
+
+La clase maneja el flujo completo desde la verificación del cliente hasta la selección de butacas y combos, integrando múltiples componentes del sistema de manera cohesiva.
+
 
 ```mermaid
 graph TD
@@ -75,9 +75,6 @@ graph TD
     ButacaDAO --> TipoButaca
     CandyDAO --> TipoCandy
 ```
-## Arquitectura de Integración de `CineServices`
-
-La clase `CineServices` se inicializa con la capacidad de entrada/salida de la consola y coordina todas las operaciones de reserva a través de la delegación de métodos a DAOs especializados, al tiempo que aplica reglas de negocio y patrones de interacción con el usuario.
 
 <h1> 3. Gestión del Flujo de Trabajo Principal</h1>
 
@@ -85,45 +82,40 @@ La clase `CineServices` se inicializa con la capacidad de entrada/salida de la c
 El flujo de trabajo de verificación del cliente maneja tanto el inicio de sesión de clientes existentes como el registro de nuevos clientes a través de un proceso integrado.
 
 ```mermaid
-sequenceDiagram
-    participant User as Usuario
-    participant CS as CineServices
-    participant SV as ServicioValidacion
-    participant CD as ClienteDAO
+graph TD
+    A[Usuario ingresa DNI] --> B{**¿DNI válido?** <br/> 8 dígitos numéricos <br> CineServices};
+    B -- No --> C[❌ **Mostrar error** <br/> Pedir DNI nuevamente];
+    C --> A;
+    B -- Si --> D[🔎 **Buscar cliente en BD** <br> ClienteDAO <br> buscar_por_dni];
 
-    User->>CS: verificar_y_validar_cliente()
-    CS->>User: Solicitar entrada de DNI
-    User->>CS: Proporcionar DNI
-    CS->>SV: Validar formato DNI
-    SV-->>CS: Resultado validación
+    D --> E{**¿Cliente existe?**};
+    E -- Si --> F[😍 **Mostrar bienvenida** <br/> Retornar cliente];
+    E -- No --> G{**¿Desea registrarse?**};
 
-    alt Cliente existe
-        CS->>CD: buscar_por_dni(dni)
-        CD-->>CS: Retornar objeto Cliente
-        CS->>User: Dar la bienvenida al cliente existente
-    else Cliente no encontrado
-        CS->>User: Ofrecer registro
-        User->>CS: Aceptar registro
-        CS->>User: Solicitar nombre
-        User->>CS: Proporcionar nombre
-        CS->>SV: es_nombre_valido(nombre)
-        SV-->>CS: Resultado validación
-        CS->>User: Solicitar apellido
-        User->>CS: Proporcionar apellido
-        CS->>SV: es_nombre_valido(apellido)
-        SV-->>CS: Resultado validación
-        CS->>User: Solicitar email
-        User->>CS: Proporcionar email
-        CS->>SV: Validación básica de email
-        SV-->>CS: Resultado validación
-        CS->>CD: crear_cliente(cliente)
-        CD-->>CS: Cliente creado
-        CS->>User: Registro exitoso
-    end
+    G -- No --> H[💔 **Terminar proceso** <br> return None];
+    G -- Si --> I[📝 **Pedir nombre**];
+
+    I --> J{**¿Nombre válido?** <br> ServicioValidacion <br> es_nombre_valido};
+    J -- No --> K[❌ **Mostrar error**];
+    K --> I;
+    J -- Si --> L[📝 **Pedir apellido**];
+
+    L --> M{**¿Apellido válido?** <br> ServicioValidacion <br> es_nombre_valido};
+    M -- No --> N[❌ **Mostrar error**];
+    N --> L;
+    M -- Si --> O[📧 **Pedir email**];
+
+    O --> P{**¿Email válido?** <br/> CineServices <br> Contiene @ y .};
+    P -- No --> Q[❌ **Mostrar error**];
+    Q --> O;
+    P -- Si --> R[💾 **Crear cliente en BD** <br> ClienteDAO <br> crear_cliente];
+
+    R --> S[**Verificar creación exitos**a <br> ClienteDAO <br> buscar_por_dni];
+    S --> T[🎉 **Registro exitoso** <br/> return cliente_creado];
 ```
 
 ### Secuencia de Verificación del Cliente:
-El método verificar_y_validar_cliente() implementa un proceso integral de incorporación de clientes con validación de DNI, búsqueda de clientes existentes y un registro guiado de nuevos clientes que incluye la validación de nombre, apellido y correo electrónico.
+El método `verificar_y_validar_cliente()` implementa un proceso integral de incorporación de clientes con validación de DNI, búsqueda de clientes existentes y un registro guiado de nuevos clientes que incluye la validación de nombre, apellido y correo electrónico.
 
 ## Selección de Película y Sala
 El proceso de selección de película se integra con la disponibilidad de salas y la gestión de capacidad para asegurar opciones de reserva viables.
@@ -244,9 +236,12 @@ Este patrón asegura que tanto el estado del objeto en memoria como la persisten
 | `_solicitar_ubicacion()`         | Solicita una fila y columna para ubicar la butaca.                         |
 | `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
 | `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
+<br>
 
 ---
+---
 
+<br>
 <h1 align="center" id="serviciovalidacion">📄 ServicioValidacion.py</h1>
 
 Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación CapybaraFilms. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
