@@ -28,6 +28,23 @@ La clase `CineServices` es el orquestador principal de las operaciones del cine.
 * **Aplicación de Reglas de Negocio**: Asegura que todas las operaciones cumplan con las reglas definidas del negocio (ej., butacas disponibles, validación de datos).
 * **Coordinación de Componentes**: Interactúa con los servicios de validación y los objetos de acceso a datos (DAOs) para ejecutar las operaciones.
 
+## Métodos de `CineServices`
+
+| Método                           | Descripción                                                                 |
+|----------------------------------|-----------------------------------------------------------------------------|
+| `verificar_y_validar_cliente()`  | Verifica si el cliente existe o lo registra manualmente.                   |
+| `elegir_pelicula()`              | Muestra películas disponibles y permite elegir una.                        |
+| `seleccionar_sala_y_entradas()`  | Muestra salas disponibles y solicita cantidad de entradas.                 |
+| `seleccionar_butacas()`          | Permite seleccionar butacas para las entradas compradas.                   |
+| `mostrar_matriz_butacas()`       | Visualiza la disposición de butacas en una sala.                           |
+| `seleccionar_combos()`           | Muestra el menú de combos y permite seleccionar varios.                    |
+| `solicitar_cantidad_entradas()`  | Pregunta al usuario cuántas entradas desea comprar.                        |
+| `butaca_esta_disponible()`       | Verifica si una butaca está libre o ocupada.                               |
+| `get_butaca()`                   | Retorna una butaca según su ubicación (fila y columna).                    |
+| `_solicitar_ubicacion()`         | Solicita una fila y columna para ubicar la butaca.                         |
+| `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
+| `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
+
 <h1> 2. Arquitectura de Integración de CineServices</h1>
 
 `CineServices` actúa como el orquestador principal del sistema de reservas de cine, coordinando la interacción entre el usuario y todas las capas del sistema. Esta clase centraliza la lógica de negocio del proceso de reserva, delegando operaciones específicas de datos a los DAOs correspondientes y aplicando validaciones a través de `ServicioValidacion`.
@@ -283,21 +300,47 @@ graph TD
     RL -- "No" --> Fin[Fin]
 ```
 
-### Arquitectura de Selección de Combos:
-El método seleccionar_combos() itera a través de los valores del enumerado TipoCandy para mostrar las opciones disponibles con sus precios, manejando selecciones múltiples y la validación de entrada.
+### ◼ Arquitectura de Selección de Combos:
+El método `seleccionar_combos()` itera a través de los valores del enumerado `TipoCandy` para mostrar las opciones disponibles con sus precios, manejando selecciones múltiples y la validación de entrada.
 
-<h1> Integración de Datos </h1>
+### ◼ Tipos de Combos Disponibles:
+El sistema utiliza el enum TipoCandy que define tres categorías de combos:
+
+* **CHICO**: Combo Chico = 🍿 Pochoclo chico + 🥤 bebida 500cc - 5,000.
+* **MEDIANO**: Combo Mediano = 🍿 Pochoclo mediano + 2 🥤 bebidas 500cc - 8,000.
+* **GRANDE**: Combo Grande = 🍿 Pochoclo grande + 4 🥤 bebidas 500cc - 10,000.
+
+### ◼ Flujo de Selección Interactiva:
+El método implementa un bucle interactivo completo que incluye: 
+
+1. **Mostrar menú**: Enumera todos los combos disponibles con precios usando `enumerate(TipoCandy, start=1)`.
+2. **Entrada de usuario**: Acepta selección numérica (0 para terminar).
+3. **Validación**: Verifica rango válido y maneja errores de entrada.
+4. **Confirmación**: Muestra combo agregado y limpia pantalla.
+5. **Repetición**: Permite seleccionar múltiples combos hasta que el usuario elija salir.
+
+### ◼ Validaciones Implementadas:
+* **Rango numérico**: Verifica que la opción esté entre 0 y `len(TipoCandy)`
+* **Manejo de ValueError**: Captura entradas no numéricas con mensajes de error descriptivos
+* **Opción de salida**: Permite terminar el proceso seleccionando 0
+
+### ◼ Integración con el Flujo Principal:
+El método se integra en el flujo principal del sistema como paso opcional después de la selección de butacas:
+
+Los combos seleccionados se asocian directamente al objeto `Reserva` y se incluyen en el cálculo del precio total y el resumen final de la compra.
+
+<h1>4. Integración de Datos </h1>
 
 ## 🔸 Coordinación de DAOs
 La clase CineServices se integra con múltiples objetos de acceso a datos (DAOs) para realizar operaciones de negocio complejas.
 
 DAO | Métodos que lo Utilizan en CineServices | Propósito
 -- | -- | --
-ClienteDAO | verificar_y_validar_cliente() | Búsqueda y creación de clientes.
-PeliculaDAO | elegir_pelicula() | Acceso al catálogo de películas.
-SalaDAO | seleccionar_sala_y_entradas() | Asociaciones sala-película.
-ButacaDAO | mostrar_matriz_butacas(), seleccionar_butacas() | Gestión de butacas y actualizaciones de estado.
-CandyDAO | seleccionar_combos() | Inventario de productos de confitería.
+`ClienteDAO` | `verificar_y_validar_cliente()` | Búsqueda y creación de clientes.
+`PeliculaDAO` | `elegir_pelicula()` | Acceso al catálogo de películas.
+`SalaDAO` | `seleccionar_sala_y_entradas()` | Asociaciones sala-película.
+`ButacaDAO` | `mostrar_matriz_butacas()`, `seleccionar_butacas()` | Gestión de butacas y actualizaciones de estado.
+`CandyDAO` | `seleccionar_combos()` | Inventario de productos de confitería.
 
 ## 🔸 Gestión del Estado de las Entidades
 La capa de servicio gestiona los cambios de estado de las entidades, particularmente para las reservas de butacas:
@@ -309,22 +352,47 @@ butaca_dao.actualizar_estado(butaca_seleccionada.id_butaca, False)
 ```
 Este patrón asegura que tanto el estado del objeto en memoria como la persistencia en la base de datos permanezcan sincronizados durante el proceso de reserva.
 
-## Métodos de `CineServices`
+## 🔸 Transacciones Multi-DAO
+El sistema implementa operaciones complejas que requieren coordinación entre múltiples DAOs:
 
-| Método                           | Descripción                                                                 |
-|----------------------------------|-----------------------------------------------------------------------------|
-| `verificar_y_validar_cliente()`  | Verifica si el cliente existe o lo registra manualmente.                   |
-| `elegir_pelicula()`              | Muestra películas disponibles y permite elegir una.                        |
-| `seleccionar_sala_y_entradas()`  | Muestra salas disponibles y solicita cantidad de entradas.                 |
-| `seleccionar_butacas()`          | Permite seleccionar butacas para las entradas compradas.                   |
-| `mostrar_matriz_butacas()`       | Visualiza la disposición de butacas en una sala.                           |
-| `seleccionar_combos()`           | Muestra el menú de combos y permite seleccionar varios.                    |
-| `solicitar_cantidad_entradas()`  | Pregunta al usuario cuántas entradas desea comprar.                        |
-| `butaca_esta_disponible()`       | Verifica si una butaca está libre o ocupada.                               |
-| `get_butaca()`                   | Retorna una butaca según su ubicación (fila y columna).                    |
-| `_solicitar_ubicacion()`         | Solicita una fila y columna para ubicar la butaca.                         |
-| `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
-| `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
+**Ejemplo: Creación de Reserva**
+
+* `ReservaDAO` colabora con `ButacaDAO` y `ClienteDAO` para construir objetos completos.
+* Maneja transacciones que involucran múltiples tablas (`reserva` y `detalle_reserva`)
+* Construye entidades complejas agregando datos de diferentes fuentes
+
+## 🔸 Validación Integrada
+La capa de datos implementa validación antes de la persistencia:
+
+* `ClienteDAO` integra `ServicioValidacion` para validar nombres antes de crear clientes.
+* Verificación de duplicados de DNI antes de inserción
+* Validación en múltiples capas del sistema para garantizar integridad de datos
+
+## 🔸 Manejo de Errores Distribuido
+El sistema implementa manejo robusto de errores a través de todas las capas:
+
+* Captura de excepciones específicas (`psycopg2.Error`, `ValueError`).
+* Propagación controlada de errores desde DAOs hacia servicios.
+* Mensajes de error contextualizados para diferentes tipos de fallas.
+* Recuperación graceful ante fallos de base de datos.
+
+## 🔸 Flujo de Datos del Sistema
+El flujo principal demuestra la integración completa:
+
+1. **Entrada**: Datos del usuario → `CineServices`
+2. **Procesamiento**: `CineServices` → múltiples DAOs
+3. **Persistencia:** DAOs → Base de datos
+4. **Construcción**: DAOs → Entidades de dominio
+5. **Salida**: Entidades → Presentación al usuario
+
+## 🔸 Gestión de Dependencias
+El sistema usa un patrón consistente de inyección de dependencias:
+
+* Instanciación centralizada de `DatabaseConnection`.
+* Inyección de conexión a todos los DAOs.
+* Paso de DAOs como parámetros a métodos de servicio.
+* Gestión unificada del ciclo de vida de las conexiones.
+
 <br>
 
 ---
