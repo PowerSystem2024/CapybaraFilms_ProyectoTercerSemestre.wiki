@@ -78,8 +78,8 @@ graph TD
 
 <h1> 3. Gestión del Flujo de Trabajo Principal</h1>
 
-## Proceso de Verificación del Cliente
-El flujo de trabajo de verificación del cliente maneja tanto el inicio de sesión de clientes existentes como el registro de nuevos clientes a través de un proceso integrado.
+## 🔸 Proceso de Verificación del Cliente
+El flujo de trabajo de verificación del cliente maneja tanto el inicio de sesión de clientes existentes como el registro de nuevos clientes a través de un proceso integrado. El método `verificar_y_validar_cliente()` implementa este proceso integral con validación de DNI, búsqueda de clientes existentes y registro guiado que incluye validación de nombre, apellido y correo electrónico.  
 
 ```mermaid
 graph TD
@@ -114,19 +114,54 @@ graph TD
     S --> T[🎉 **Registro exitoso** <br/> return cliente_creado];
 ```
 
-### Secuencia de Verificación del Cliente:
-El método `verificar_y_validar_cliente()` implementa un proceso integral de incorporación de clientes con validación de DNI, búsqueda de clientes existentes y un registro guiado de nuevos clientes que incluye la validación de nombre, apellido y correo electrónico.
+### ◼ Detalles Técnicos del Proceso:  
+- **Validación de DNI**: Se realiza directamente en CineServices usando `dni.isdigit()` y verificación de longitud.  
+- **Validación de nombres**: Utiliza `ServicioValidacion.es_nombre_valido()` para nombres y apellidos.  
+- **Validación de email**: Implementa verificación básica de '@' y '.' en CineServices.  
+- **Verificación post-creación**: Confirma el registro exitoso buscando nuevamente el cliente.
 
-## Selección de Película y Sala
+## 🔸 Selección de Película y Sala
 El proceso de selección de película se integra con la disponibilidad de salas y la gestión de capacidad para asegurar opciones de reserva viables.
 
 Método | Propósito | Validaciones Clave
 -- | -- | --
-elegir_pelicula() | Muestra las películas disponibles y maneja la selección. | Validación de rango, manejo de errores.
-seleccionar_sala_y_entradas() | Asocia salas con películas y valida la capacidad. | Disponibilidad de butacas, límites de cantidad.
-solicitar_cantidad_entradas() | Obtiene la cantidad de entradas deseada del usuario. | Validación numérica, números positivos.
+`elegir_pelicula()` | Muestra las películas disponibles y maneja la selección. | Validación de rango, manejo de errores, verificación de lista vacía.
+`seleccionar_sala_y_entradas()` | Asocia salas con películas y valida la capacidad. | Disponibilidad de butacas, límites de cantidad, validación de salas existentes.
+`solicitar_cantidad_entradas()` | Obtiene la cantidad de entradas deseada del usuario. | Validación numérica usando `ServicioValidacion.es_numero()`, números positivos.
 
-##  Selección y Visualización de Butacas
+### ◼ Integración entre Métodos
+Importante: El método `seleccionar_sala_y_entradas()` no utiliza `solicitar_cantidad_entradas()` como método separado. En su lugar, solicita directamente la cantidad de entradas usando `input()`
+
+### ◼ Flujo de Datos en el Contexto Principal
+
+El flujo completo en `main.py` muestra cómo estos métodos se integran:
+
+1. **Selección de Película**: [`main.py:49-53`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L49-L53)
+   * Retorna objeto `Pelicula` seleccionada
+   * Validación de selección exitosa antes de continuar
+
+2. **Selección de Sala y Entradas**: [`main.py:56-60`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/main.py#L56-L60)
+   * Usa la película para buscar salas disponibles.
+   * Retorna tupla `(sala, cantidad_entradas)`.
+   * Validación de disponibilidad antes del siguiente paso.
+
+### ◼ Validaciones Específicas Implementadas
+
+#### En `elegir_pelicula()`:
+* **Manejo de listas vacías**: Verificación implícita en el bucle de enumeración
+* **Validación de índices**: [`cine_services.py:121-124`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L121-L124)
+* **Manejo de errores de entrada**: Captura de ValueError para entradas no numéricas
+
+#### En `seleccionar_sala_y_entradas()`:
+* **Verificación de disponibilidad de butacas**: [`cine_services.py:141-146`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L141-L146)
+* **Validación de cantidad positiva**: Verifica que `cantidad_entradas > 0`
+* **Límites de capacidad**: Compara con `cantidad_butacas_disponibles`
+
+#### En `solicitar_cantidad_entradas()`:
+* **Validación numérica**: [`cine_services.py:35`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L35)
+* **Números positivos**: `Validación de cantidad > 0`
+
+## 🔸 Selección y Visualización de Butacas
 El subsistema de selección de butacas proporciona una representación visual de la disposición de la sala y una reserva interactiva de butacas.
 
 ```mermaid
@@ -168,13 +203,67 @@ graph TD
     GB -- "usa" --> Butaca
     OPPC -- "usa" --> TipoButaca
 ```
-### Dependencias del Método de Selección de Butacas:
+### ◼ Dependencias del Método de Selección de Butacas:
 El flujo de trabajo de selección de butacas combina la visualización de la matriz con la selección interactiva de posiciones, la verificación de disponibilidad y las actualizaciones del estado de la base de datos para las butacas reservadas.
 
-### Visualización de la Matriz de Butacas:
-El método mostrar_matriz_butacas() crea una representación en cuadrícula de 12x12 de la disposición de los asientos de la sala. (Tu diagrama "Seat Matrix Rendering Flow" no tenía contenido, por lo que asumo que se refiere a este método y su descripción. Si tienes un diagrama específico para el "rendering flow", por favor, proporciónalo.)
+### ◼ Visualización de la Matriz de Butacas:
+El método `mostrar_matriz_butacas()` crea una representación en cuadrícula de 12x12 de la disposición de los asientos de la sala que incluye: 
+* **Filas premium**: Las filas 6, 7 y 8 se marcan como premium con "P"
+* **Escaleras visuales**: Se insertan entre las columnas 3-4 y 9-10 para realismo
+* **Estados visuales**: "X" para ocupadas, "P" para premium disponibles, " " para comunes disponibles
 
-## Sistema de Selección de Combos
+```
+ 🎥🎭  Buscando sala...  
+  
+ 🪑🎬   Seleccione su butaca:   
+  
+Las filas 6, 7 y 8 son premium ⭐⭐⭐  
+  
+1	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+2	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+3	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+4	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+5	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+6	[P] [P] [P] Escalera  [P] [P] [P] [P] [P] Escalera  [P] [P]   
+  
+7	[P] [P] [P] Escalera  [P] [P] [P] [P] [P] Escalera  [P] [P]   
+  
+8	[P] [P] [P] Escalera  [P] [P] [P] [P] [P] Escalera  [P] [P]   
+  
+9	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+10	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+11	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+  
+12	[ ] [ ] [ ] Escalera  [ ] [ ] [ ] [ ] [ ] Escalera  [ ] [ ]   
+```
+
+### ◼ Proceso de Selección Interactiva:
+El método `seleccionar_butacas()` implementa un bucle iterativo completo:
+
+1. **Visualización inicial**: `mostrar_matriz_butacas()` renderiza el estado actual de la sala
+
+2. **Solicitud de ubicación**: `_solicitar_ubicacion()` valida coordenadas (1-12 para fila y columna) [`cine_services.py:155-169`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L155-L169)
+
+3. **Verificación de disponibilidad**: `butaca_esta_disponible()` y `get_butaca()` confirman el estado [`cine_services.py:171-176`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L171-L176)
+
+4. **Actualización de estado**: `ButacaDAO.actualizar_estado()` persiste la reserva [`cine_services.py:206-207`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L206-L207)
+
+5. **Repetición**: El proceso se repite para cada entrada solicitada
+
+### ◼ Integración con Sistema de Precios:
+El método `obtener_precio_por_categoria()` usa el enum `TipoButaca` para determinar precios dinámicamente:
+
+* **Butacas comunes**: $4,000 
+* **Butacas premium**: $6,500 
+ 
+## 🔸 Sistema de Selección de Combos
 El sistema de selección de combos proporciona un menú interactivo para la compra de productos de confitería utilizando definiciones de productos basadas en enumeraciones.
 
 ```mermaid
@@ -199,7 +288,7 @@ El método seleccionar_combos() itera a través de los valores del enumerado Tip
 
 <h1> Integración de Datos </h1>
 
-##  Coordinación de DAOs
+## 🔸 Coordinación de DAOs
 La clase CineServices se integra con múltiples objetos de acceso a datos (DAOs) para realizar operaciones de negocio complejas.
 
 DAO | Métodos que lo Utilizan en CineServices | Propósito
@@ -210,7 +299,7 @@ SalaDAO | seleccionar_sala_y_entradas() | Asociaciones sala-película.
 ButacaDAO | mostrar_matriz_butacas(), seleccionar_butacas() | Gestión de butacas y actualizaciones de estado.
 CandyDAO | seleccionar_combos() | Inventario de productos de confitería.
 
-## Gestión del Estado de las Entidades
+## 🔸 Gestión del Estado de las Entidades
 La capa de servicio gestiona los cambios de estado de las entidades, particularmente para las reservas de butacas:
 
 ```python
