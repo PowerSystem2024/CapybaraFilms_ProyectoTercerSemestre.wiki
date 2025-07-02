@@ -401,7 +401,7 @@ El sistema usa un patrón consistente de inyección de dependencias:
 <br>
 <h1 align="center" id="serviciovalidacion">📄 ServicioValidacion.py</h1>
 
-Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación CapybaraFilms. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
+Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación **Capybara Films**. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
 
 <h1> 1. Arquitectura Central de Validación</h1>
 
