@@ -13,13 +13,18 @@ Dentro de esta capa, se distinguen dos clases principales que colaboran para ofr
 A continuación, se detalla la arquitectura, funcionalidades y responsabilidades de cada uno de estos servicios.
 
 ## 📖 Contenido: 
-* [CineServices](#cineservices)
-* [ServicioValidacion](#serviciovalidacion)
-
+* [📄 **CineServices.py**](#cineservices)
+   * [1. Proposito y Alcance](#propositocineservices)
+   * [2. Arquitectura de Integración de CineServices](#arquitecturacineservices)
+   * [3. Gestión del Flujo de Trabajo Principal](#gestioncineservices)
+   * [4. Integración de Datos](#integracioncineservices)
+* [📄 **ServicioValidacion.py**](#serviciovalidacion)
+   * [1. Propósito y Alcance](#propositoyalcance)
+   * []()
 
 <h1 align="center" id="cineservices">📄 CineServices.py </h1>
 
-<h1> 1. Propósito y Alcance</h1>
+<h1 id="propositocineservices"> 1. Propósito y Alcance</h1>
 
 La clase `CineServices` es el orquestador principal de las operaciones del cine. Sus responsabilidades clave incluyen:
 
@@ -45,7 +50,7 @@ La clase `CineServices` es el orquestador principal de las operaciones del cine.
 | `obtener_precio_por_categoria()` | Retorna el precio de una butaca según su categoría.                        |
 | `limpiar_pantalla()`             | Limpia la pantalla de la consola para mejorar la experiencia visual.       |
 
-<h1> 2. Arquitectura de Integración de CineServices</h1>
+<h1 id="arquitecturacineservices"> 2. Arquitectura de Integración de CineServices</h1>
 
 `CineServices` actúa como el orquestador principal del sistema de reservas de cine, coordinando la interacción entre el usuario y todas las capas del sistema. Esta clase centraliza la lógica de negocio del proceso de reserva, delegando operaciones específicas de datos a los DAOs correspondientes y aplicando validaciones a través de `ServicioValidacion`.
 
@@ -93,7 +98,7 @@ graph TD
     CandyDAO --> TipoCandy
 ```
 
-<h1> 3. Gestión del Flujo de Trabajo Principal</h1>
+<h1 id="gestioncineservices"> 3. Gestión del Flujo de Trabajo Principal</h1>
 
 ## 🔸 Proceso de Verificación del Cliente
 El flujo de trabajo de verificación del cliente maneja tanto el inicio de sesión de clientes existentes como el registro de nuevos clientes a través de un proceso integrado. El método `verificar_y_validar_cliente()` implementa este proceso integral con validación de DNI, búsqueda de clientes existentes y registro guiado que incluye validación de nombre, apellido y correo electrónico.  
@@ -329,7 +334,7 @@ El método se integra en el flujo principal del sistema como paso opcional despu
 
 Los combos seleccionados se asocian directamente al objeto `Reserva` y se incluyen en el cálculo del precio total y el resumen final de la compra.
 
-<h1>4. Integración de Datos </h1>
+<h1 id="integracioncineservices">4. Integración de Datos </h1>
 
 ## 🔸 Coordinación de DAOs
 La clase CineServices se integra con múltiples objetos de acceso a datos (DAOs) para realizar operaciones de negocio complejas.
@@ -401,7 +406,7 @@ El sistema usa un patrón consistente de inyección de dependencias:
 <br>
 <h1 align="center" id="serviciovalidacion">📄 ServicioValidacion.py</h1>
 
-<h1>1. Propósito y Alcance</h1>
+<h1 id="propositoyalcance">1. Propósito y Alcance</h1>
 
 La clase `ServicioValidacion` es una biblioteca de utilidades de validación que proporciona métodos estáticos para garantizar la integridad de datos en el sistema **Capybara Films**. Sus responsabilidades clave incluyen:
 
@@ -417,7 +422,7 @@ Método | Tipo | Descripción
 `es_numero(cadena)` | Estático | Verifica si una cadena contiene solo dígitos numéricos.
 `es_nombre_valido(cadena)` | Estático | Valida nombres con normalización Unicode y verificación alfabética.
 
-<h1> 2. Arquitectura de Integración</h1>
+<h1 id="arquitecturadeintegracion"> 2. Arquitectura de Integración</h1>
 
 `ServicioValidacion` actúa como una biblioteca de utilidades que se integra con múltiples componentes del sistema. Su valor principal reside en sus métodos estáticos de validación.
 
@@ -446,7 +451,7 @@ graph TD
     es_nombre_valido --> Nombres_Apellidos
 ```
 
-<h1> 3. Métodos de Validación Estática </h1>
+<h1 id="metodosdevalidacionestatica"> 3. Métodos de Validación Estática </h1>
 
 ## 🔸 Validación Numérica - `es_numero()`
 ### ◼ Implementación Técnica:
@@ -473,7 +478,7 @@ El método se utiliza en `CineServices` para validar entradas de cantidad: [`cin
 
 * En `ClienteDAO` para validación previa a persistencia: [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L13-L18)
 
-<h1> 4. Integración con el Sistema</h1>
+<h1 id="integracionconelsistema"> 4. Integración con el Sistema</h1>
 
 ## 🔸 Patrón de Uso en CineServices
 
@@ -481,9 +486,9 @@ El método se utiliza en `CineServices` para validar entradas de cantidad: [`cin
 
 ### ◼ Validación de Registro de Cliente:
 
-* **Validación de DNI**: Realizada directamente en `CineServices` (8 dígitos numéricos)
-* **Validación de Nombres**: Utiliza `ServicioValidacion.es_nombre_valido()` para nombre y apellido
-* **Validación de Email**: Implementada directamente en `CineServices` (contiene `@` y `.`): [`cine_services.py:266-267`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L266-L267)
+1. **Validación de DNI**: Realizada directamente en `CineServices` (8 dígitos numéricos)
+2. **Validación de Nombres**: Utiliza `ServicioValidacion.es_nombre_valido()` para nombre y apellido
+3. **Validación de Email**: Implementada directamente en `CineServices` (contiene `@` y `.`): [`cine_services.py:266-267`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L266-L267)
 
 ## 🔸 Flujo de Validación Simplificado
 
@@ -498,13 +503,13 @@ graph TD
     F --> G[Cliente registrado exitosamente]
 ```
 
-<h1> 5. Inicialización y Dependencias </h1>
+<h1 id="incializacionydependencias"> 5. Inicialización y Dependencias </h1>
 
 ## 🔸 Constructor 
 
 ### ◼ Proceso de Inicialización:
 
-* **Conexión a Base de Datos**: Establece `DatabaseConnection` para acceso futuro.
-* **Inicialización de DAO**: Crea instancia de `ClienteDAO` con la conexión establecida.
-* **Manejo de Errores**: Captura excepciones durante la inicialización.
-* **Logging de Errores**: Proporciona mensajes descriptivos para resolución de problemas.
+1. **Conexión a Base de Datos**: Establece `DatabaseConnection` para acceso futuro.
+2. **Inicialización de DAO**: Crea instancia de `ClienteDAO` con la conexión establecida.
+3. **Manejo de Errores**: Captura excepciones durante la inicialización.
+4. **Logging de Errores**: Proporciona mensajes descriptivos para resolución de problemas.
