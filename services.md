@@ -403,327 +403,108 @@ El sistema usa un patrón consistente de inyección de dependencias:
 
 <h1>1. Propósito y Alcance</h1>
 
-La clase `ServicioValidacion` es una utilidad de validación centralizada que proporciona métodos estáticos para garantizar la integridad de datos en el sistema **Capybara Films**. Sus responsabilidades clave incluyen:
+La clase `ServicioValidacion` es una biblioteca de utilidades de validación que proporciona métodos estáticos para garantizar la integridad de datos en el sistema **Capybara Films**. Sus responsabilidades clave incluyen:
 
-* **Validación de Entrada de Usuario**: Proporciona métodos estáticos para validar diferentes tipos de datos de entrada.
+* **Validación de Entrada de Usuario**: Proporciona métodos estáticos reutilizables para validar datos de entrada.
 * **Normalización Unicode**: Maneja caracteres especiales y acentos para validación consistente.
 * **Integración con Servicios**: Actúa como biblioteca compartida utilizada por `CineServices` y DAOs.
-* **Inicialización de Dependencias**: Aunque principalmente estática, inicializa conexiones de base de datos para uso futuro.
 
-## Métodos de ServicioValidacion
+## 🔸 Métodos de `ServicioValidacion`
 
 Método | Tipo | Descripción
 -- | -- | --
-`__init__()` | Instancia | Inicializa conexión a base de datos y ClienteDAO con manejo de errores.
+`__init__()` | Instancia | Inicializa conexión a base de datos y `ClienteDAO` con manejo de errores.
 `es_numero(cadena)` | Estático | Verifica si una cadena contiene solo dígitos numéricos.
 `es_nombre_valido(cadena)` | Estático | Valida nombres con normalización Unicode y verificación alfabética.
 
-<h1>2. Arquitectura de Integración de `ServicioValidacion`</h1>
+<h1> 2. Arquitectura de Integración</h1>
 
-`ServicioValidacion` actúa como una biblioteca de utilidades de validación que se integra con múltiples componentes del sistema. Aunque inicializa componentes de base de datos, su valor principal reside en sus métodos estáticos que son utilizados ampliamente por otros servicios.
+`ServicioValidacion` actúa como una biblioteca de utilidades que se integra con múltiples componentes del sistema. Su valor principal reside en sus métodos estáticos de validación.
 
 ```mermaid
 graph TD
-    subgraph Capa de Servicios
-        ServicioValidacion
+    subgraph Servicios que utilizan ServicioValidacion
         CineServices
-    end
-
-    subgraph Capa de Acceso a Datos
         ClienteDAO
-        DatabaseConnection
     end
 
-    subgraph Métodos Estáticos
-        es_nombre_valido
+    subgraph Métodos de ServicioValidacion
         es_numero
+        es_nombre_valido
     end
 
     subgraph Tipos de Validación
-        Normalizacion_Unicode
-        Validacion_de_Nombres
-        Validacion_Numerica
+        Entradas_Numericas
+        Nombres_Apellidos
     end
 
-    ServicioValidacion --> ClienteDAO
-    ServicioValidacion --> es_nombre_valido
-    ServicioValidacion --> es_numero
-
-    CineServices --> DatabaseConnection
     CineServices --> es_numero
+    CineServices --> es_nombre_valido
+    ClienteDAO --> es_nombre_valido
 
-    ClienteDAO --> DatabaseConnection
-
-    es_nombre_valido --> Normalizacion_Unicode
-    es_nombre_valido --> Validacion_de_Nombres
-
-    es_numero --> Validacion_Numerica
+    es_numero --> Entradas_Numericas
+    es_nombre_valido --> Nombres_Apellidos
 ```
 
-<h1>3. Gestión de Inicialización y Dependencias</h1>
-
-## 🔸 Constructor e Inicialización
-
-El constructor de `ServicioValidacion` maneja la inicialización de dependencias con manejo robusto de errores.
-
-### ◼ Proceso de Inicialización:
-
-1. **Conexión a Base de Datos**: Establece `DatabaseConnection` para acceso futuro.
-2. **Inicialización de DAO**: Crea instancia de `ClienteDAO` con la conexión establecida.
-3. **Manejo de Errores**: Captura excepciones durante la inicialización.
-4. **Logging de Errores**: Proporciona mensajes descriptivos para resolución de problemas.
-
-### ◼ Dependencias Importadas:
-La clase importa las dependencias necesarias para su funcionamiento
-
-* **ClienteDAO:** Para operaciones de datos del cliente.
-* **DatabaseConnection**: Para conectividad con PostgreSQL.
-* **unicodedata**: Para normalización de caracteres Unicode.
-
-<h1>4. Métodos de Validación Estática</h1>
+<h1> 3. Métodos de Validación Estática </h1>
 
 ## 🔸 Validación Numérica - `es_numero()`
-
-El método `es_numero()` proporciona validación simple pero efectiva para entradas numéricas.
-
 ### ◼ Implementación Técnica:
-* **Método Nativo**: Utiliza if ServicioValidacion.es_numero(entrada_usuario):  
-    cantidad = int(entrada_usuario)str.isdigit()` de Python.
+
+* **Método Nativo**: Utiliza `str.isdigit()` de Python.
 * **Retorno Booleano**: True para cadenas que contienen solo dígitos, False en caso contrario.
 * **Simplicidad**: Implementación directa sin validaciones adicionales.
 
 ### ◼ Uso en el Sistema:
-
-El método se utiliza en `CineServices` para validar entradas de cantidad.
-
-```pyton
-if ServicioValidacion.es_numero(entrada_usuario):  
-    cantidad = int(entrada_usuario)
-```
+El método se utiliza en `CineServices` para validar entradas de cantidad: [`cine_services.py:35`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L35)
 
 ## 🔸 Validación de Nombres - `es_nombre_valido()`
 
-El método `es_nombre_valido()` implementa validación robusta con soporte Unicode completo [`ServicioValidacion.py:19-25`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19-L25) :
+### ◼ Proceso de Validación:
 
-### ◼ Integración en Validación de Clientes:
-El método se utiliza extensivamente en el proceso de registro de clientes:
+1. **Verificación de Tipo**: Valida que la entrada sea string y no esté vacía.
+2. **Normalización Unicode**: Usa `unicodedata.normalize('NFKC', cadena)` para manejar acentos y caracteres especiales.
+3. **Eliminación de Espacios**: Permite espacios en nombres pero los elimina para validación.
+4. **Validación Alfabética**: Verifica que solo contenga letras usando `isalpha()`.
 
-#### En CineServices [`cine_services.py:251`] :(https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L251) :
+### ◼ Uso en el Sistema:
 
-```python
-if not ServicioValidacion.es_nombre_valido(nombre):  
-    print("❌ Nombre inválido: Debe contener solo letras y espacios.")
-```
+* En `CineServices` para validación durante registro: [`cine_services.py:251`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L251)
 
-#### En ClienteDAO [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L13-L18) :
+* En `ClienteDAO` para validación previa a persistencia: [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L13-L18)
 
-```python
-if not ServicioValidacion.es_nombre_valido(cliente.nombre):  
-    print(f"❌ Nombre inválido: {cliente.nombre}. No se registrará el cliente.")  
-    return
-```
+<h1> 4. Integración con el Sistema</h1>
 
-<h1> 5. Integración con el Sistema de Validación</h1>
+## 🔸 Patrón de Uso en CineServices
 
-## 🔸 Patrón de Uso en `CineServices`
 `ServicioValidacion` se integra como biblioteca de utilidades en el flujo principal de `CineServices`:
 
 ### ◼ Validación de Registro de Cliente:
-El proceso de registro utiliza múltiples validaciones:
 
-**1. Validación de DNI**: Realizada directamente en `CineServices` (8 dígitos numéricos).
-**2. Validación de Nombres**: Utiliza `ServicioValidacion.es_nombre_valido()` para nombre y apellido.
-**3. Validación de Email**: Implementada directamente en CineServices (contiene `@` y `.`) [`cine_services.py:266-267`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L266-L267).
+* **Validación de DNI**: Realizada directamente en `CineServices` (8 dígitos numéricos)
+* **Validación de Nombres**: Utiliza `ServicioValidacion.es_nombre_valido()` para nombre y apellido
+* **Validación de Email**: Implementada directamente en `CineServices` (contiene `@` y `.`): [`cine_services.py:266-267`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L266-L267)
 
-◼ Validación de Entradas Numéricas:
-Para cantidades de entradas, se utiliza la validación numérica:
-
-if ServicioValidacion.es_numero(entrada_usuario):  
-    cantidad = int(entrada_usuario)  
-    if cantidad > 0:  
-        return cantidad
-
-
-La clase `ServicioValidacion` proporciona utilidades de validación de entrada estáticas para garantizar la integridad de datos en el sistema **Capybara Films**. Esta clase actúa como una biblioteca de validación compartida utilizada por otros servicios y DAOs del sistema.
-
-<h1>1. Arquitectura y Propósito</h1>
-
-La clase `ServicioValidacion` sirve como un servicio de validación centralizado que proporciona métodos estáticos para validar diferentes tipos de entrada de usuario. Aunque inicializa una conexión a base de datos y un ClienteDAO, su funcionalidad principal reside en sus métodos estáticos de validación.
-
-
-
-
-<h1> 1. Arquitectura Central de Validación</h1>
-
-La clase `ServicioValidacion` sirve como el servicio de validación principal, integrando la búsqueda de clientes, el registro y la validación de entradas en una interfaz de servicio unificada.
-
-## Resumen de la Integración del Servicio
+## 🔸 Flujo de Validación Simplificado
 
 ```mermaid
 graph TD
-    subgraph Capa de Aplicación
-        A[main.py]
-    end
-
-    subgraph Capa de Servicios
-        B[ServicioValidacion]
-        C[CineServices]
-    end
-
-    subgraph Capa de Acceso a Datos
-        D[ClienteDAO]
-    end
-
-    subgraph Capa de Dominio
-        E[Cliente Entity]
-    end
-
-    subgraph Infraestructura
-        F[DatabaseConnection]
-    end
-
-    A --> C
-    C --> B
-    B --> D
-    D --> F
-    D --> E
- 
+    A[Usuario ingresa nombre] --> B{CineServices valida con ServicioValidacion}
+    B --> C{¿Nombre válido?}
+    C -- No --> D[Mostrar error al usuario]
+    D --> A
+    C -- Sí --> E[ClienteDAO crea cliente]
+    E --> F[Se guarda en base de datos]
+    F --> G[Cliente registrado exitosamente]
 ```
 
+<h1> 5. Inicialización y Dependencias </h1>
 
-#### Métodos de `ServicioValidacion`
+## 🔸 Constructor 
 
-| Método                         | Tipo      | Descripción                                                                 |
-|--------------------------------|-----------|-----------------------------------------------------------------------------|
-| [`buscar_o_registrar_cliente()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19) | Instancia | Interactúa con la base de datos para registrar o buscar un cliente por DNI.|
-| [`es_solo_digitos()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L87)            | Estático  | Similar a `es_numero()`. Verifica si una cadena contiene solo dígitos.     |
-| [`es_numero()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L92)                  | Estático  | Verifica si el dato ingresado es un número. Equivale a `isdigit()`.        |
-| [`es_nombre_valido()`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L97)           | Estático  | Verifica que el nombre solo tenga letras y espacios.                       |
+### ◼ Proceso de Inicialización:
 
-
-<h1>2. Flujo de Trabajo de Validación y Registro de Clientes</h1>
-
-La responsabilidad principal de `ServicioValidacion` es gestionar el flujo de trabajo de validación del cliente a través del método `buscar_o_registrar_cliente`, el cual maneja tanto la búsqueda de clientes existentes como el registro de nuevos clientes.
-
-## Proceso de Validación del Cliente
-
-```mermaid
-graph TD
-    BOC[buscar_o_registrar_cliente(dni)] --> BPD[cliente_dao.buscar_por_dni(dni)]
-    BPD --> ClienteExists{¿Cliente existe?}
-
-    ClienteExists -- "Sí" --> REC[Retornar Cliente existente]
-    ClienteExists -- "No" --> PR[Solicitar registro al usuario]
-
-    PR --> UserWantsToRegister{¿Usuario desea registrarse?}
-    UserWantsToRegister -- "No" --> RN[Retornar None]
-    UserWantsToRegister -- "Sí" --> VNI[Validar entrada de nombre]
-
-    VNI --> IsNombreValido{¿es_nombre_valido(nombre)?}
-    IsNombreValido -- "No" --> VNI
-    IsNombreValido -- "Sí" --> VAI[Validar entrada de apellido]
-
-    VAI --> IsApellidoValido{¿es_nombre_valido(apellido)?}
-    IsApellidoValido -- "No" --> VAI
-    IsApellidoValido -- "Sí" --> VEI[Validar entrada de email]
-
-    VEI --> IsEmailValid{¿Email contiene @ y termina .com?}
-    IsEmailValid -- "No" --> VEI
-    IsEmailValid -- "Sí" --> CCE[Crear entidad Cliente]
-
-    CCE --> CDCliente[cliente_dao.crear_cliente()]
-    CDCliente --> CDbuscar[cliente_dao.buscar_por_dni()]
-    CDbuscar --> RNC[Retornar nuevo Cliente]
-
-```
-
-<h1> 3. Métodos de Validación de Entrada</h1>
-El servicio proporciona varios métodos de validación estática para garantizar la integridad de los datos en diferentes tipos de entrada.
-
-Método | Propósito | Lógica de Validación
--- | -- | --
-es_solo_digitos(cadena) | Validación numérica | Utiliza str.isdigit() para verificar que la entrada contiene solo dígitos.
-es_numero(cadena) | Validación numérica alternativa | Equivalente a es_solo_digitos().
-es_nombre_valido(cadena) | Validación de nombre/texto | Normalización Unicode + validación de caracteres alfabéticos.
-
-## Proceso de Validación de Nombres (`es_nombre_valido`)
-
-diagrama
-
-El método `es_nombre_valido` implementa la normalización Unicode para manejar correctamente caracteres especiales y acentos, asegurando una validación consistente a través de diferentes codificaciones de caracteres.
-
-<h1>4. Dependencias e Integración del Servicio</h1>
-La clase `ServicioValidacion` se integra con múltiples componentes del sistema para proporcionar servicios de validación completos.
-
-## Arquitectura de Dependencias
-
-```mermaid
-graph TD
-    subgraph Core Workflow
-        BOC[buscar_o_registrar_cliente]
-    end
-
-    subgraph Validation Methods
-        ESN[es_nombre_valido]
-        ESD[es_solo_digitos]
-        ESNUm[es_numero]
-    end
-
-    subgraph ServicioValidacion
-        SV[ServicioValidacion]
-    end
-
-    subgraph External Libraries
-        Uni[unicodedata]
-    end
-
-    subgraph ServicioValidacion Dependencies
-        DC[DatabaseConnection]
-        CDAO[ClienteDAO]
-        C[Cliente]
-    end
-
-    SV --> BOC
-    SV --> ESN
-    SV --> ESD
-    SV --> ESNUm
-
-    ESN --> Uni[Unicode normalization]
-    BOC --> DC
-    BOC --> CDAO
-    CDAO --> C
-```
-
-<h1>5. Inicialización y Manejo de Errores</h1>
-
-El constructor del servicio inicializa la conectividad con la base de datos y maneja las fallas de inicialización de manera elegante:
-
-* Crea una instancia de `DatabaseConnection` para el acceso a la base de datos.
-* Inicializa `ClienteDAO` para las operaciones de datos del cliente.
-* Implementa manejo de errores (`try-catch`) para fallas de inicialización.
-* Proporciona mensajes de error descriptivos para la resolución de problemas de conectividad.
-
-<h1>6. Reglas de Negocio de Validación</h1>
-
-El servicio implementa reglas de validación de negocio específicas para el sistema de reserva de cine:
-
-## 6.1. Reglas de Validación de Correo Electrónico
-
-* Debe contener exactamente un símbolo `@`.
-* Debe terminar con la extensión `.com`.
-* Validación de formato básico sin patrones de expresiones regulares complejos.
-
-## 6.2. Reglas de Validación de Nombres
-
-* Soporta caracteres Unicode y acentos a través de la normalización.
-* Permite espacios dentro de los nombres (eliminados durante la verificación de validación).
-* Requiere solo caracteres alfabéticos después de la eliminación de espacios.
-* Maneja correctamente conjuntos de caracteres internacionales.
-
-## 6.3. Reglas de Registro de Clientes
-
-* La unicidad del DNI se aplica mediante la búsqueda en la base de datos.
-* Todos los campos del cliente (`nombre`, `apellido`, `email`) deben pasar la validación.
-* El registro requiere el consentimiento explícito del usuario.
-* Un registro fallido impide la continuación del proceso de reserva.
-
+* **Conexión a Base de Datos**: Establece `DatabaseConnection` para acceso futuro.
+* **Inicialización de DAO**: Crea instancia de `ClienteDAO` con la conexión establecida.
+* **Manejo de Errores**: Captura excepciones durante la inicialización.
+* **Logging de Errores**: Proporciona mensajes descriptivos para resolución de problemas.
