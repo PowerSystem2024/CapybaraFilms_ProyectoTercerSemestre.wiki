@@ -401,7 +401,157 @@ El sistema usa un patrón consistente de inyección de dependencias:
 <br>
 <h1 align="center" id="serviciovalidacion">📄 ServicioValidacion.py</h1>
 
-Esta clase proporciona funcionalidades de validación de entrada, registro de clientes y servicios de integridad de datos utilizados en toda la aplicación **Capybara Films**. Esta capa de servicio asegura que todos los datos proporcionados por el usuario cumplan con los requisitos de negocio antes de ser procesados y maneja el flujo de trabajo completo de validación del cliente, desde la búsqueda hasta el registro.
+<h1>1. Propósito y Alcance</h1>
+
+La clase `ServicioValidacion` es una utilidad de validación centralizada que proporciona métodos estáticos para garantizar la integridad de datos en el sistema **Capybara Films**. Sus responsabilidades clave incluyen:
+
+* **Validación de Entrada de Usuario**: Proporciona métodos estáticos para validar diferentes tipos de datos de entrada.
+* **Normalización Unicode**: Maneja caracteres especiales y acentos para validación consistente.
+* **Integración con Servicios**: Actúa como biblioteca compartida utilizada por `CineServices` y DAOs.
+* **Inicialización de Dependencias**: Aunque principalmente estática, inicializa conexiones de base de datos para uso futuro.
+
+## Métodos de ServicioValidacion
+
+Método | Tipo | Descripción
+-- | -- | --
+`__init__()` | Instancia | Inicializa conexión a base de datos y ClienteDAO con manejo de errores.
+`es_numero(cadena)` | Estático | Verifica si una cadena contiene solo dígitos numéricos.
+`es_nombre_valido(cadena)` | Estático | Valida nombres con normalización Unicode y verificación alfabética.
+
+<h1>2. Arquitectura de Integración de `ServicioValidacion`</h1>
+
+`ServicioValidacion` actúa como una biblioteca de utilidades de validación que se integra con múltiples componentes del sistema. Aunque inicializa componentes de base de datos, su valor principal reside en sus métodos estáticos que son utilizados ampliamente por otros servicios.
+
+```mermaid
+graph TD
+    subgraph Capa de Servicios
+        ServicioValidacion
+        CineServices
+    end
+
+    subgraph Capa de Acceso a Datos
+        ClienteDAO
+        DatabaseConnection
+    end
+
+    subgraph Métodos Estáticos
+        es_nombre_valido
+        es_numero
+    end
+
+    subgraph Tipos de Validación
+        Normalizacion_Unicode
+        Validacion_de_Nombres
+        Validacion_Numerica
+    end
+
+    ServicioValidacion --> ClienteDAO
+    ServicioValidacion --> es_nombre_valido
+    ServicioValidacion --> es_numero
+
+    CineServices --> DatabaseConnection
+    CineServices --> es_numero
+
+    ClienteDAO --> DatabaseConnection
+
+    es_nombre_valido --> Normalizacion_Unicode
+    es_nombre_valido --> Validacion_de_Nombres
+
+    es_numero --> Validacion_Numerica
+```
+
+<h1>3. Gestión de Inicialización y Dependencias</h1>
+
+## 🔸 Constructor e Inicialización
+
+El constructor de `ServicioValidacion` maneja la inicialización de dependencias con manejo robusto de errores.
+
+### ◼ Proceso de Inicialización:
+
+1. **Conexión a Base de Datos**: Establece `DatabaseConnection` para acceso futuro.
+2. **Inicialización de DAO**: Crea instancia de `ClienteDAO` con la conexión establecida.
+3. **Manejo de Errores**: Captura excepciones durante la inicialización.
+4. **Logging de Errores**: Proporciona mensajes descriptivos para resolución de problemas.
+
+### ◼ Dependencias Importadas:
+La clase importa las dependencias necesarias para su funcionamiento
+
+* **ClienteDAO:** Para operaciones de datos del cliente.
+* **DatabaseConnection**: Para conectividad con PostgreSQL.
+* **unicodedata**: Para normalización de caracteres Unicode.
+
+<h1>4. Métodos de Validación Estática</h1>
+
+## 🔸 Validación Numérica - `es_numero()`
+
+El método `es_numero()` proporciona validación simple pero efectiva para entradas numéricas.
+
+### ◼ Implementación Técnica:
+* **Método Nativo**: Utiliza if ServicioValidacion.es_numero(entrada_usuario):  
+    cantidad = int(entrada_usuario)str.isdigit()` de Python.
+* **Retorno Booleano**: True para cadenas que contienen solo dígitos, False en caso contrario.
+* **Simplicidad**: Implementación directa sin validaciones adicionales.
+
+### ◼ Uso en el Sistema:
+
+El método se utiliza en `CineServices` para validar entradas de cantidad.
+
+```pyton
+if ServicioValidacion.es_numero(entrada_usuario):  
+    cantidad = int(entrada_usuario)
+```
+
+## 🔸 Validación de Nombres - `es_nombre_valido()`
+
+El método `es_nombre_valido()` implementa validación robusta con soporte Unicode completo [`ServicioValidacion.py:19-25`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/ServicioValidacion.py#L19-L25) :
+
+### ◼ Integración en Validación de Clientes:
+El método se utiliza extensivamente en el proceso de registro de clientes:
+
+#### En CineServices [`cine_services.py:251`] :(https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L251) :
+
+```python
+if not ServicioValidacion.es_nombre_valido(nombre):  
+    print("❌ Nombre inválido: Debe contener solo letras y espacios.")
+```
+
+#### En ClienteDAO [`ClienteDAO.py:13-18`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/daos/ClienteDAO.py#L13-L18) :
+
+```python
+if not ServicioValidacion.es_nombre_valido(cliente.nombre):  
+    print(f"❌ Nombre inválido: {cliente.nombre}. No se registrará el cliente.")  
+    return
+```
+
+<h1> 5. Integración con el Sistema de Validación</h1>
+
+## 🔸 Patrón de Uso en `CineServices`
+`ServicioValidacion` se integra como biblioteca de utilidades en el flujo principal de `CineServices`:
+
+### ◼ Validación de Registro de Cliente:
+El proceso de registro utiliza múltiples validaciones:
+
+**1. Validación de DNI**: Realizada directamente en `CineServices` (8 dígitos numéricos).
+**2. Validación de Nombres**: Utiliza `ServicioValidacion.es_nombre_valido()` para nombre y apellido.
+**3. Validación de Email**: Implementada directamente en CineServices (contiene `@` y `.`) [`cine_services.py:266-267`](https://github.com/PowerSystem2024/CapybaraFilms_ProyectoTercerSemestre/blob/main/CapybaraFilms/services/cine_services.py#L266-L267).
+
+◼ Validación de Entradas Numéricas:
+Para cantidades de entradas, se utiliza la validación numérica:
+
+if ServicioValidacion.es_numero(entrada_usuario):  
+    cantidad = int(entrada_usuario)  
+    if cantidad > 0:  
+        return cantidad
+
+
+La clase `ServicioValidacion` proporciona utilidades de validación de entrada estáticas para garantizar la integridad de datos en el sistema **Capybara Films**. Esta clase actúa como una biblioteca de validación compartida utilizada por otros servicios y DAOs del sistema.
+
+<h1>1. Arquitectura y Propósito</h1>
+
+La clase `ServicioValidacion` sirve como un servicio de validación centralizado que proporciona métodos estáticos para validar diferentes tipos de entrada de usuario. Aunque inicializa una conexión a base de datos y un ClienteDAO, su funcionalidad principal reside en sus métodos estáticos de validación.
+
+
+
 
 <h1> 1. Arquitectura Central de Validación</h1>
 
