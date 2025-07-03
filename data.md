@@ -16,6 +16,7 @@ Este documento detalla la infraestructura de conectividad a la base de datos pro
 * [8. Integración con la Arquitectura del Sistema](#integracion)
 
 ---
+<h1 align="center">📄 DatabaseConnection.py</h1>
 
 <h1 id="config"> 1. Configuración de la Conexión</h1>
 
