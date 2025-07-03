@@ -1,6 +1,6 @@
 <h1 align="center" id="ubicacion"> 📄 Ubicacion.py</h1>
 
-<h1 id="propositoubicacion">Propósito y Responsabilidades</h1>
+<h1 id="propositoubicacion">1. Propósito y Responsabilidades</h1>
 
 La clase `Ubicacion` es un value object que representa la posición física de una butaca en el cine, encapsulando las coordenadas de fila, columna y referencia a la butaca.
 
