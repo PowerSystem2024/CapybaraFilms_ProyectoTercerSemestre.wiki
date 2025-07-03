@@ -8,7 +8,17 @@
   * [📁 data/](./data/)
   * [📁 daos/](./daos)
   * [📁 domain/entities/](./domain)
-      * [📄 Clientes.py](./clientes)
+      * [📄 Cliente.py](./cliente)
+      * [📄 Reserva.py](./reserva)
+      * [📄 Butaca.py](./butaca)
+      * [📄 Pelicula.py](./pelicula)
+      * [📄 Sala.py](./sala)
+      * [📄 Candy.py](./candy)
+  * 📁 domain/entities/types
+      * [📄 TipoButaca.py](./TipoButaca)
+      * [📄 TipoCandy.py](./TipoCandy)
+      * [📄 FormatoPelicula.py](./FormatoPelicula)
+      * [📄 Ubicacion.py](./Ubicacion)
   * [📁 services/](./services/)
 
 ### 👷 Guía para Desarrolladores
